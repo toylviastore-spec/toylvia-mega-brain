@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>TOYLVIA — Brag</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --pink: #ff42a1;
+        --cyan: #21d5ed;
+        --ink: #1a1a2e;
+        --muted: #6b7280;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: #e4e8f0;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* ===== BACKGROUND ===== */
+      #bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(1200px 700px at 18% 12%, rgba(33,213,237,0.16), transparent 60%),
+          radial-gradient(1100px 700px at 86% 88%, rgba(255,66,161,0.16), transparent 60%),
+          linear-gradient(160deg, #ffffff 0%, #f2f4f9 45%, #e6eaf2 100%);
+      }
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(2px);
+        opacity: 0.55;
+      }
+      .orb.o1 { width: 220px; height: 220px; left: 8%;  top: 16%; background: radial-gradient(circle at 35% 30%, #fff, #ffd1e8 70%); }
+      .orb.o2 { width: 160px; height: 160px; left: 78%; top: 20%; background: radial-gradient(circle at 35% 30%, #fff, #c9f3fb 70%); }
+      .orb.o3 { width: 130px; height: 130px; left: 70%; top: 68%; background: radial-gradient(circle at 35% 30%, #fff, #fff0c2 70%); }
+      .orb.o4 { width: 180px; height: 180px; left: 14%; top: 70%; background: radial-gradient(circle at 35% 30%, #fff, #e6d6ff 70%); }
+
+      /* ===== SHARED ===== */
+      .clip { position: absolute; inset: 0; }
+      .center { display: grid; place-items: center; text-align: center; }
+      .wordmark {
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        background: linear-gradient(95deg, var(--cyan) 0%, var(--pink) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .wordmark sup { font-size: 0.32em; opacity: 0.55; -webkit-text-fill-color: var(--pink); top: -0.5em; }
+
+      /* ===== SCENE 1 ===== */
+      #s1 .kicker { font-size: 34px; font-weight: 700; letter-spacing: 0.42em; text-transform: uppercase; color: var(--cyan); margin-bottom: 28px; }
+      #s1 .hook { font-size: 132px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; line-height: 1.02; }
+
+      /* ===== SCENE 2 ===== */
+      #s2 .turn { position: relative; z-index: 2; font-size: 56px; font-weight: 800; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 64px; }
+      #s2 .brand { font-size: 248px; line-height: 1; }
+
+      /* ===== SCENE 3 ===== */
+      #s3 .s3-head { position: absolute; top: 92px; left: 0; right: 0; text-align: center; font-size: 44px; font-weight: 800; color: var(--ink); letter-spacing: 0.02em; }
+      #s3 .grid {
+        position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%);
+        display: grid; grid-template-columns: repeat(3, 396px); grid-auto-rows: 300px;
+        gap: 36px;
+      }
+      .cat {
+        position: relative; border-radius: 30px; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        color: #fff; box-shadow: 0 24px 48px rgba(20,20,46,0.18);
+      }
+      .cat .ico { font-size: 92px; margin-bottom: 10px; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35)); }
+      .cat .name { font-size: 40px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+      .cat .slog { font-size: 25px; font-weight: 600; margin-top: 8px; text-shadow: 0 1px 8px rgba(0,0,0,0.5); opacity: 0.96; }
+      .cat.c1 { background: linear-gradient(315deg, #ffbc00, #ff0058); }
+      .cat.c2 { background: linear-gradient(315deg, #a855f7, #ff0058); }
+      .cat.c3 { background: linear-gradient(315deg, #03a9f4, #00d0ff); }
+      .cat.c4 { background: linear-gradient(315deg, #4dff03, #00d0ff); }
+      .cat.c5 { background: linear-gradient(315deg, #ffbc00, #ff6b9d); }
+      .cat.c6 { background: linear-gradient(315deg, #f87171, #a855f7); }
+
+      /* ===== SCENE 4 ===== */
+      #s4 .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 1180px; }
+      #s4 .search {
+        display: flex; align-items: center; gap: 18px;
+        height: 96px; padding: 0 34px; border-radius: 9999px;
+        background: linear-gradient(145deg, #ffffff, #e4e8f0);
+        box-shadow: 6px 6px 18px rgba(140,158,180,0.7), -5px -5px 12px #ffffff;
+        margin: 0 auto 44px; max-width: 760px;
+      }
+      #s4 .search svg { flex-shrink: 0; }
+      #s4 .q { font-size: 34px; font-weight: 500; color: var(--pink); white-space: nowrap; }
+      #s4 .q.ph { color: rgba(255,66,161,0.45); }
+      #s4 .caret { display: inline-block; width: 3px; height: 38px; background: var(--pink); margin-left: 4px; vertical-align: middle; }
+      #s4 .card {
+        width: 560px; margin: 0 auto; background: #fff; border-radius: 26px; overflow: hidden;
+        border: 3.5px solid rgba(255,66,161,0.55);
+        box-shadow: 0 28px 64px rgba(255,66,161,0.32);
+        display: flex; flex-direction: column;
+      }
+      #s4 .shot { height: 300px; position: relative; display: grid; place-items: center; background: linear-gradient(to bottom right, #ffe3f1, #ffc6e3); }
+      #s4 .shot .toy { font-size: 168px; filter: drop-shadow(0 14px 26px rgba(0,0,0,0.18)); }
+      #s4 .badge { position: absolute; top: 18px; left: 18px; background: var(--pink); color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 0.12em; padding: 7px 14px; border-radius: 9999px; }
+      #s4 .meta { padding: 26px 30px 30px; text-align: left; }
+      #s4 .ptitle { font-size: 32px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+      #s4 .prow { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+      #s4 .price { font-size: 40px; font-weight: 800; color: var(--pink); }
+      #s4 .atc { position: relative; background: linear-gradient(90deg, #ff42a1, #ff7bbd); color: #fff; font-size: 26px; font-weight: 800; padding: 16px 34px; border-radius: 9999px; box-shadow: 0 10px 24px rgba(255,66,161,0.4); }
+      #s4 .added { position: absolute; inset: 0; display: grid; place-items: center; background: #18b663; border-radius: 9999px; font-size: 26px; font-weight: 800; opacity: 0; }
+
+      /* ===== SCENE 5 ===== */
+      #s5 .glow { position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%); width: 1300px; height: 1300px; border-radius: 50%; background: radial-gradient(circle, rgba(255,66,161,0.22), rgba(33,213,237,0.14) 45%, transparent 70%); }
+      #s5 .stack { position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%); text-align: center; }
+      #s5 .brand { font-size: 230px; line-height: 1; }
+      #s5 .tag { font-size: 50px; font-weight: 800; color: var(--ink); margin-top: 6px; letter-spacing: 0.01em; }
+      #s5 .promo {
+        position: absolute; left: 50%; top: 82%; transform: translateX(-50%);
+        display: inline-flex; align-items: center; gap: 22px;
+        background: linear-gradient(90deg, var(--cyan), var(--pink));
+        color: #fff; font-size: 27px; font-weight: 800; letter-spacing: 0.06em;
+        padding: 16px 40px; border-radius: 9999px; white-space: nowrap;
+        box-shadow: 0 16px 40px rgba(255,66,161,0.3);
+      }
+      #s5 .promo .dot { opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="20">
+
+      <!-- BACKGROUND -->
+      <div id="bg" class="clip" data-start="0" data-duration="20" data-track-index="0">
+        <span class="orb o1"></span>
+        <span class="orb o2"></span>
+        <span class="orb o3"></span>
+        <span class="orb o4"></span>
+      </div>
+
+      <!-- SCENE 1 — HOOK -->
+      <div id="s1" class="clip center" data-start="0" data-duration="3.25" data-track-index="1">
+        <div>
+          <div class="kicker" id="s1-kick">TOYLVIA</div>
+          <div class="hook" id="s1-hook">You saw it<br>on your feed.</div>
+        </div>
+      </div>
+
+      <!-- SCENE 2 — BRAND TURN -->
+      <div id="s2" class="clip center" data-start="3.0" data-duration="3.25" data-track-index="2">
+        <div>
+          <div class="turn" id="s2-turn">Now hold it.</div>
+          <div class="brand wordmark" id="s2-brand">TOYLVIA<sup>™</sup></div>
+        </div>
+      </div>
+
+      <!-- SCENE 3 — NEON GRID -->
+      <div id="s3" class="clip" data-start="6.0" data-duration="5.75" data-track-index="3">
+        <div class="s3-head" id="s3-head">Six worlds. One drop.</div>
+        <div class="grid">
+          <div class="cat c1" id="cat1"><div class="ico">🧱</div><div class="name">Building</div><div class="slog">Stack. Click. Create.</div></div>
+          <div class="cat c2" id="cat2"><div class="ico">💎</div><div class="name">Collectibles</div><div class="slog">Rare finds. Bold drops.</div></div>
+          <div class="cat c3" id="cat3"><div class="ico">🏎️</div><div class="name">Vehicles</div><div class="slog">Race past every limit.</div></div>
+          <div class="cat c4" id="cat4"><div class="ico">🎯</div><div class="name">Blasters</div><div class="slog">Aim. Fire. Win.</div></div>
+          <div class="cat c5" id="cat5"><div class="ico">🧸</div><div class="name">Plush</div><div class="slog">Soft hugs all day.</div></div>
+          <div class="cat c6" id="cat6"><div class="ico">🧩</div><div class="name">Puzzles</div><div class="slog">Solve the twister.</div></div>
+        </div>
+      </div>
+
+      <!-- SCENE 4 — SEARCH & BUY -->
+      <div id="s4" class="clip" data-start="11.5" data-duration="4.75" data-track-index="4">
+        <div class="panel">
+          <div class="search" id="s4-search">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff42a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <span class="q ph" id="s4-ph">Search for toys…</span>
+            <span class="q" id="s4-q" style="opacity:0">tung tung tung sahur<span class="caret" id="s4-caret"></span></span>
+          </div>
+          <div class="card" id="s4-card">
+            <div class="shot">
+              <span class="badge" id="s4-badge">VIRAL</span>
+              <span class="toy">🧸</span>
+            </div>
+            <div class="meta">
+              <div class="ptitle">Tung Tung Tung Sahur<br>Keychain Plush</div>
+              <div class="prow">
+                <span class="price">$14.90</span>
+                <span class="atc" id="s4-atc">Add to Cart<span class="added" id="s4-added">Added ✓</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5 — OUTRO -->
+      <div id="s5" class="clip" data-start="16.0" data-duration="4.0" data-track-index="5">
+        <div class="glow" id="s5-glow"></div>
+        <div class="stack">
+          <div class="brand wordmark" id="s5-brand">TOYLVIA<sup>™</sup></div>
+          <div class="tag" id="s5-tag">Toys that broke the internet.</div>
+        </div>
+        <div class="promo" id="s5-promo">
+          <span>FREE SHIPPING</span><span class="dot">•</span><span>TOYLVIA10 = 10% OFF</span><span class="dot">•</span><span>toylvia.com</span>
+        </div>
+      </div>
+
+      <!-- ===== AUDIO ===== -->
+      <audio id="bg-music" data-start="0" data-duration="20" data-track-index="10" data-volume="0.34" src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"></audio>
+
+      <!-- Scene 2 wordmark land -->
+      <audio id="sfx-brand" data-start="3.55" data-duration="0.11" data-track-index="11" data-volume="0.6" src="assets/sfx/interface/drop_001.ogg"></audio>
+
+      <!-- Scene 3 — 6 category cards on the beat grid -->
+      <audio id="sfx-c1" data-start="6.50" data-duration="0.11" data-track-index="12" data-volume="0.7" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-c2" data-start="7.00" data-duration="0.45" data-track-index="12" data-volume="0.7" src="assets/sfx/casino/card-place-1.ogg"></audio>
+      <audio id="sfx-c3" data-start="7.50" data-duration="0.18" data-track-index="12" data-volume="0.7" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="sfx-c4" data-start="8.00" data-duration="0.45" data-track-index="12" data-volume="0.7" src="assets/sfx/casino/card-place-2.ogg"></audio>
+      <audio id="sfx-c5" data-start="8.50" data-duration="0.11" data-track-index="12" data-volume="0.7" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-c6" data-start="9.00" data-duration="0.45" data-track-index="12" data-volume="0.7" src="assets/sfx/casino/card-place-1.ogg"></audio>
+
+      <!-- Scene 4 — search + buy -->
+      <audio id="sfx-search" data-start="12.30" data-duration="0.09" data-track-index="13" data-volume="0.6" src="assets/sfx/interface/click_001.ogg"></audio>
+      <audio id="sfx-card" data-start="13.65" data-duration="0.18" data-track-index="13" data-volume="0.65" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="sfx-added" data-start="14.65" data-duration="0.25" data-track-index="14" data-volume="0.7" src="assets/sfx/casino/chips-collide-2.ogg"></audio>
+
+      <!-- Scene 5 — logo slam -->
+      <audio id="sfx-bell" data-start="16.02" data-duration="0.47" data-track-index="15" data-volume="0.8" src="assets/sfx/impact/impactBell_heavy_000.ogg"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* Background orbs — gentle finite float (deterministic, audio-reactive feel) */
+      tl.to(".orb.o1", { y: -26, duration: 5, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.to(".orb.o2", { y: 22, duration: 4.4, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.to(".orb.o3", { y: -20, duration: 4.8, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+      tl.to(".orb.o4", { y: 24, duration: 5.2, ease: "sine.inOut", repeat: 3, yoyo: true }, 0);
+
+      /* ===== SCENE 1 ===== */
+      tl.fromTo("#s1", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.0);
+      tl.fromTo("#s1-kick", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.15);
+      tl.fromTo("#s1-hook", { y: 56, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.3);
+      tl.to("#s1", { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.95);
+
+      /* ===== SCENE 2 ===== */
+      tl.fromTo("#s2", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 3.0);
+      tl.fromTo("#s2-turn", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.1);
+      tl.fromTo("#s2-brand", { scale: 0.78, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.6)" }, 3.45); // wordmark land
+      tl.to("#s2", { opacity: 0, duration: 0.3, ease: "power2.in" }, 5.95);
+
+      /* ===== SCENE 3 — grid, beat-grid card reveals ===== */
+      tl.fromTo("#s3", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 6.0);
+      tl.fromTo("#s3-head", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 6.1);
+      // beat-grid: cards at 6.50, 7.00, 7.50, 8.00, 8.50, 9.00
+      const cards = ["#cat1","#cat2","#cat3","#cat4","#cat5","#cat6"];
+      cards.forEach((c, i) => {
+        tl.fromTo(c, { scale: 0.55, y: 26, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.7)" }, 6.5 + i * 0.5);
+      });
+      tl.to("#s3", { opacity: 0, duration: 0.3, ease: "power2.in" }, 11.45);
+
+      /* ===== SCENE 4 — search & buy ===== */
+      tl.fromTo("#s4", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 11.5);
+      tl.fromTo("#s4-search", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 11.7);
+      // query replaces placeholder ~13.6 (search SFX click at 12.3)
+      tl.to("#s4-ph", { opacity: 0, duration: 0.2 }, 13.45);
+      tl.fromTo("#s4-q", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" }, 13.5);
+      tl.fromTo("#s4-caret", { opacity: 0 }, { opacity: 1, duration: 0.12, repeat: 5, yoyo: true, ease: "none" }, 12.0);
+      // product card pop
+      tl.fromTo("#s4-card", { scale: 0.7, y: 40, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.6)" }, 13.6);
+      // add to cart press + confirm
+      tl.to("#s4-atc", { scale: 0.93, duration: 0.12, ease: "power2.out" }, 14.55);
+      tl.to("#s4-atc", { scale: 1, duration: 0.18, ease: "power2.out" }, 14.67);
+      tl.fromTo("#s4-added", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 14.8);
+      tl.to("#s4", { opacity: 0, duration: 0.3, ease: "power2.in" }, 15.95);
+
+      /* ===== SCENE 5 — outro ===== */
+      tl.fromTo("#s5", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 16.0);
+      tl.fromTo("#s5-brand", { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 16.02); // beat-locked: 16.02s
+      tl.fromTo("#s5-tag", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 16.45);
+      tl.fromTo("#s5-promo", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }, 16.7);
+      // glow breathes on the logo — subtle, finite (deterministic stand-in for audio-reactive)
+      tl.fromTo("#s5-glow", { opacity: 0.2, scale: 0.92 }, { opacity: 0.7, scale: 1.04, duration: 1.1, ease: "sine.inOut", repeat: 2, yoyo: true }, 16.2);
+      // music fade under final hold
+      tl.to("#bg-music", { volume: 0, duration: 1.5, ease: "power1.in" }, 18.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
