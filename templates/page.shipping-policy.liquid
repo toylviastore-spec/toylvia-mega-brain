@@ -1,0 +1,285 @@
+{% comment %}
+  TOYLVIA — Shipping Policy
+  Template: page.shipping-policy.liquid
+
+  HOW TO USE
+  1. Shopify Admin → Online Store → Themes → ⋯ → Edit code
+  2. Templates → Add a new template → "page" → name it "shipping-policy" → Liquid
+  3. Replace the file contents with this file's contents and Save.
+  4. Online Store → Pages → Add page → Title: "Shipping Policy"
+     → Theme template: page.shipping-policy → Save.
+  5. (Optional) Add the page to your Footer menu under /pages/shipping-policy
+
+  Styling note: this template ships its own scoped CSS using your TOYLVIA
+  brand tokens (pink / cyan / yellow + dark text on light card surfaces),
+  so it renders consistently regardless of the active theme.
+{% endcomment %}
+
+<style>
+  .tlv-shipping {
+    --tlv-bg: #fff;
+    --tlv-fg: #1e293b;
+    --tlv-muted: #64748b;
+    --tlv-card: #ffffff;
+    --tlv-border: #e4e4e7;
+    --tlv-surface: #f7f7f9;
+    --tlv-primary: #ff3ea5;     /* pink */
+    --tlv-secondary: #00c2e0;   /* cyan */
+    --tlv-accent: #ffd400;      /* yellow */
+    color: var(--tlv-fg);
+    background: var(--tlv-bg);
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+  .tlv-shipping * { box-sizing: border-box; }
+  .tlv-wrap { max-width: 1284px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 768px) { .tlv-wrap { padding: 0 32px; } }
+
+  /* Hero */
+  .tlv-hero {
+    position: relative;
+    padding: 24px 16px 48px;
+    text-align: center;
+    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    margin-bottom: 24px;
+  }
+  .tlv-hero::before {
+    content: none !important;
+    background: none !important;
+  }
+  .tlv-hero-inner { position: relative; z-index: 1; max-width: 1284px; margin: 0 auto; }
+  .tlv-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(0,194,224,.12); color: var(--tlv-secondary);
+    font-size: 12px; font-weight: 800; letter-spacing: .15em;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .tlv-chip svg { width: 16px; height: 16px; }
+  .tlv-h1 {
+    font-size: clamp(38px, 5.5vw, 60px);
+    font-weight: 900; letter-spacing: -.02em;
+    margin: 0 0 16px;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+  .tlv-lede {
+    color: var(--tlv-muted);
+    font-size: 15px; line-height: 1.6;
+    max-width: 640px; margin: 0 auto;
+    letter-spacing: -0.02em;
+  }
+
+  /* Grid */
+  .tlv-main { padding-bottom: 80px; }
+  .tlv-grid {
+    display: grid; gap: 24px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .tlv-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .tlv-card {
+    background: var(--tlv-card);
+    border: 1px solid var(--tlv-border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: box-shadow .3s ease, transform .3s ease;
+  }
+  @media (min-width: 768px) { .tlv-card { padding: 32px; } }
+  .tlv-card:hover {
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,.12);
+    transform: translateY(-2px);
+  }
+
+  .tlv-card-head {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  }
+  .tlv-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tlv-icon svg { width: 20px; height: 20px; }
+  .tlv-icon.is-primary   { background: rgba(255,62,165,.12); color: var(--tlv-primary); }
+  .tlv-icon.is-secondary { background: rgba(0,194,224,.12); color: var(--tlv-secondary); }
+  .tlv-icon.is-accent    { background: rgba(255,212,0,.18); color: #8a6d00; }
+
+  .tlv-h2 {
+    font-size: 18px; font-weight: 800;
+    letter-spacing: -.01em; margin: 0;
+  }
+
+  .tlv-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .tlv-label { font-size: 14px; font-weight: 700; margin: 0; }
+  .tlv-detail { font-size: 12.5px; color: var(--tlv-muted); line-height: 1.55; margin: 2px 0 0; }
+
+  /* Footer note */
+  .tlv-note {
+    margin-top: 48px; padding: 32px;
+    text-align: center;
+    background: var(--tlv-surface);
+    border: 1px solid var(--tlv-border);
+    border-radius: 14px;
+  }
+  .tlv-note-title { font-size: 14px; font-weight: 800; margin: 0 0 8px; }
+  .tlv-note-text { font-size: 12.5px; color: var(--tlv-muted); line-height: 1.6; margin: 0 auto; max-width: 480px; }
+  .tlv-note-text a { color: var(--tlv-primary); font-weight: 700; text-decoration: none; }
+  .tlv-note-text a:hover { text-decoration: underline; }
+</style>
+
+<section class="tlv-shipping">
+  {%- comment -%} ───── HERO ───── {%- endcomment -%}
+  <div class="tlv-hero">
+    <div class="tlv-hero-inner">
+      <span class="tlv-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+          <path d="M15 18H9"/>
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+          <circle cx="17" cy="18" r="2"/>
+          <circle cx="7" cy="18" r="2"/>
+        </svg>
+        SHIPPING INFO
+      </span>
+      <h1 class="tlv-h1">{{ page.title | default: 'Shipping Policy' }}</h1>
+      <p class="tlv-lede">
+        Everything you need to know about how we get your order to your door — fast, safe, and hassle-free.
+      </p>
+    </div>
+  </div>
+
+  {%- comment -%} ───── SECTIONS ───── {%- endcomment -%}
+  <main class="tlv-wrap tlv-main">
+    {%- if page.content != blank -%}
+      {{ page.content }}
+    {%- else -%}
+    <div class="tlv-grid">
+      {%- comment -%} Domestic Shipping {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+              <path d="M15 18H9"/>
+              <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+              <circle cx="17" cy="18" r="2"/>
+              <circle cx="7" cy="18" r="2"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">Domestic Shipping</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">Standard Shipping (5–7 business days)</p><p class="tlv-detail">Free on orders over $50 · $4.99 for orders under $50</p></li>
+          <li><p class="tlv-label">Expedited Shipping (2–3 business days)</p><p class="tlv-detail">$9.99 flat rate</p></li>
+          <li><p class="tlv-label">Overnight Shipping (1 business day)</p><p class="tlv-detail">$19.99 flat rate · Order by 2 PM EST for same-day processing</p></li>
+        </ul>
+      </article>
+
+      {%- comment -%} International Shipping {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-secondary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+              <path d="M2 12h20"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">International Shipping</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">Canada &amp; Mexico (7–14 business days)</p><p class="tlv-detail">Starting at $12.99 · Duties and taxes may apply at customs</p></li>
+          <li><p class="tlv-label">Europe &amp; UK (10–18 business days)</p><p class="tlv-detail">Starting at $18.99 · Tracked shipping included</p></li>
+          <li><p class="tlv-label">Rest of World (14–25 business days)</p><p class="tlv-detail">Starting at $24.99 · Availability varies by destination</p></li>
+        </ul>
+      </article>
+
+      {%- comment -%} Processing Times {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-accent" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">Processing Times</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">In-stock items</p><p class="tlv-detail">Orders are processed within 1–2 business days</p></li>
+          <li><p class="tlv-label">Pre-order items</p><p class="tlv-detail">Ships on the estimated release date shown on the product page</p></li>
+          <li><p class="tlv-label">Custom / personalized items</p><p class="tlv-detail">Allow an additional 3–5 business days for production</p></li>
+        </ul>
+      </article>
+
+      {%- comment -%} Order Tracking {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 9.4 7.55 4.24"/>
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">Order Tracking</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">Tracking number</p><p class="tlv-detail">Sent via email once your order ships — check your spam folder</p></li>
+          <li><p class="tlv-label">Track your order</p><p class="tlv-detail">Use the tracking link in your email or visit our Track Order page</p></li>
+          <li><p class="tlv-label">Delivery updates</p><p class="tlv-detail">Real-time SMS and email notifications available at checkout</p></li>
+        </ul>
+      </article>
+
+      {%- comment -%} Returns & Exchanges {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-secondary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">Returns &amp; Exchanges</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">Return window</p><p class="tlv-detail">30 days from delivery for unused, unopened items in original packaging</p></li>
+          <li><p class="tlv-label">Return shipping</p><p class="tlv-detail">Free return labels provided for defective or incorrect items</p></li>
+          <li><p class="tlv-label">Exchanges</p><p class="tlv-detail">Contact us within 30 days — we'll ship the replacement at no extra cost</p></li>
+        </ul>
+      </article>
+
+      {%- comment -%} Shipping Protection {%- endcomment -%}
+      <article class="tlv-card">
+        <header class="tlv-card-head">
+          <span class="tlv-icon is-accent" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+          </span>
+          <h2 class="tlv-h2">Shipping Protection</h2>
+        </header>
+        <ul class="tlv-list">
+          <li><p class="tlv-label">Package protection</p><p class="tlv-detail">Add shipping insurance at checkout for $2.99 to cover lost or damaged packages</p></li>
+          <li><p class="tlv-label">Lost packages</p><p class="tlv-detail">File a claim within 15 days of expected delivery — we'll reship or refund</p></li>
+          <li><p class="tlv-label">Damaged items</p><p class="tlv-detail">Contact us with photos within 48 hours of delivery for a full replacement</p></li>
+        </ul>
+      </article>
+    </div>
+
+    {%- comment -%} ───── SUPPORT NOTE ───── {%- endcomment -%}
+    <div class="tlv-note">
+      <p class="tlv-note-title">Have Questions?</p>
+      <p class="tlv-note-text">
+        Our support team is available Monday–Friday, 9 AM – 6 PM EST. Reach us at
+        <a href="mailto:support@toylvia.com">support@toylvia.com</a>
+        or through our live chat.
+      </p>
+    </div>
+    {%- endif -%}
+  </main>
+</section>

@@ -1,0 +1,192 @@
+{%- assign tlv_fullscreen = fullscreen | default: true -%}
+{%- assign tlv_label = label | default: '' -%}
+
+<div class="tlv-loader{% if tlv_fullscreen %} tlv-loader--full{% endif %}" data-tlv-loader role="status" aria-label="Loading">
+
+  <div class="tlv-orb tlv-orb--1"></div>
+  <div class="tlv-orb tlv-orb--2"></div>
+  <div class="tlv-orb tlv-orb--3"></div>
+  <div class="tlv-orb tlv-orb--4"></div>
+
+  <div class="tlv-loader__inner">
+    <div class="tlv-spinner-wrap">
+      <div class="tlv-spinner" aria-hidden="true"></div>
+      <img
+        src="{{ 'toylvia-logo.png' | asset_url }}"
+        alt="{{ shop.name | escape }}"
+        class="tlv-logo"
+        draggable="false"
+        width="160" height="160"
+      >
+    </div>
+
+    <div class="tlv-text-wrap">
+      <div class="tlv-brand">{{ shop.name | upcase | default: 'TOYLVIA' }}</div>
+      <div class="tlv-label" data-tlv-tag>
+        {%- if tlv_label != '' -%}{{ tlv_label }}{%- else -%}WARMING UP{%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tlv-loader {
+    font-family: 'Nunito', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .tlv-loader--full {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #fafbff;
+  }
+
+  /* background orbs */
+  .tlv-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0;
+    animation: tlv-orb-in 1.2s ease forwards, tlv-drift 10s ease-in-out infinite;
+  }
+  .tlv-orb--1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,59,107,0.35), transparent 70%);  top: -120px; left: -120px;  animation-delay: 0s,   0s;   }
+  .tlv-orb--2 { width: 420px; height: 420px; background: radial-gradient(circle, rgba(34,199,199,0.30), transparent 70%);  bottom: -100px; right: -80px; animation-delay: 0.3s, -3s;  }
+  .tlv-orb--3 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(123,92,255,0.28), transparent 70%);  bottom: 10%; left: 5%;      animation-delay: 0.6s, -6s;  }
+  .tlv-orb--4 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,180,0,0.25),  transparent 70%);  top: 10%; right: 8%;       animation-delay: 0.9s, -1.5s;}
+
+  /* center content */
+  .tlv-loader__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  /* spinner + logo */
+  .tlv-spinner-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tlv-spinner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.06);
+    border-top-color: #FF3B6B;
+    border-right-color: #FFB400;
+    animation: tlv-spin 1.1s linear infinite;
+  }
+  .tlv-logo {
+    position: relative;
+    z-index: 2;
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    animation: tlv-float 3.8s ease-in-out infinite;
+    filter:
+      drop-shadow(0 4px 20px rgba(123,92,255,0.22))
+      drop-shadow(0 2px 8px rgba(255,59,107,0.14));
+  }
+
+  /* text */
+  .tlv-text-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .tlv-brand {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5em;
+    color: rgba(15,23,42,0.35);
+    text-transform: uppercase;
+  }
+  .tlv-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    color: rgba(15,23,42,0.22);
+    text-transform: uppercase;
+    transition: opacity 0.25s ease;
+  }
+
+  @keyframes tlv-float {
+    0%, 100% { transform: translateY(0)   scale(1); }
+    50%       { transform: translateY(-8px) scale(1.02); }
+  }
+  @keyframes tlv-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes tlv-orb-in {
+    to { opacity: 1; }
+  }
+  @keyframes tlv-drift {
+    0%, 100% { transform: translate(0, 0)     scale(1);    }
+    33%       { transform: translate(20px, -15px) scale(1.06); }
+    66%       { transform: translate(-15px, 10px) scale(0.96); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tlv-logo, .tlv-arc, .tlv-orb { animation: none !important; opacity: 1 !important; }
+  }
+</style>
+
+<script>
+(function () {
+  var el = document.querySelector('[data-tlv-loader]');
+  if (!el) return;
+
+  var lk = document.createElement('style');
+  lk.textContent = 'html,body{overflow:hidden!important}';
+  document.head.appendChild(lk);
+
+  var t0 = Date.now();
+  function hide() {
+    if (lk.parentNode) lk.parentNode.removeChild(lk);
+    el.style.transition = 'opacity 0.55s ease';
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 580);
+  }
+  function waitForImages() {
+    var imgs = document.querySelectorAll('.product-card img');
+    if (!imgs.length) { setTimeout(hide, 500); return; }
+    var pending = imgs.length;
+    var hardCap = setTimeout(hide, 4000);
+    function onDone() {
+      pending--;
+      if (pending <= 0) { clearTimeout(hardCap); hide(); }
+    }
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (img.complete && img.naturalWidth > 0) { onDone(); }
+      else { img.addEventListener('load', onDone, { once: true }); img.addEventListener('error', onDone, { once: true }); }
+    }
+  }
+  if (document.readyState !== 'loading') waitForImages();
+  else document.addEventListener('DOMContentLoaded', waitForImages);
+
+  {%- if tlv_label == '' -%}
+  var phases = ['WARMING UP', 'UNPACKING JOY', 'ARRANGING SHELVES', 'ALMOST READY'];
+  var tag = el.querySelector('[data-tlv-tag]');
+  if (tag) {
+    var i = 0;
+    setInterval(function () {
+      i = (i + 1) % phases.length;
+      tag.style.opacity = '0';
+      setTimeout(function () { tag.textContent = phases[i]; tag.style.opacity = '1'; }, 260);
+    }, 1600);
+  }
+  {%- endif -%}
+})();
+</script>

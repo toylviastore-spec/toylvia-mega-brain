@@ -1,0 +1,353 @@
+{%- assign color = 'pink' -%}
+{%- if collection.handle == 'steals-under-50-shop' -%}
+  {%- assign color = 'cyan' -%}
+{%- elsif collection.handle == 'trending-now' -%}
+  {%- assign color = 'yellow' -%}
+{%- elsif collection.handle == 'building-blocks' -%}
+  {%- assign color = 'pink' -%}
+{%- elsif collection.handle == 'collectibles' -%}
+  {%- assign color = 'yellow' -%}
+{%- elsif collection.handle == 'vehicles' -%}
+  {%- assign color = 'cyan' -%}
+{%- elsif collection.handle == 'toy-blasters' -%}
+  {%- assign color = 'pink' -%}
+{%- elsif collection.handle == 'plush-toys' -%}
+  {%- assign color = 'yellow' -%}
+{%- elsif collection.handle == 'puzzles-iq' -%}
+  {%- assign color = 'cyan' -%}
+{%- endif -%}
+{%- assign sort_color = '#ff42a1' -%}
+{%- if color == 'cyan' -%}{%- assign sort_color = '#22d3ee' -%}{%- elsif color == 'yellow' -%}{%- assign sort_color = '#FFB800' -%}{%- endif -%}
+
+{%- assign display_title = collection.title -%}
+{%- if collection.handle == 'all' -%}
+  {%- assign display_title = 'All Products' -%}
+{%- elsif collection.handle == 'building-blocks' -%}
+  {%- assign display_title = 'Building' -%}
+{%- elsif collection.handle == 'collectibles' -%}
+  {%- assign display_title = 'Collectibles' -%}
+{%- elsif collection.handle == 'vehicles' -%}
+  {%- assign display_title = 'Vehicles' -%}
+{%- elsif collection.handle == 'toy-blasters' -%}
+  {%- assign display_title = 'Blasters' -%}
+{%- elsif collection.handle == 'plush-toys' -%}
+  {%- assign display_title = 'Plush' -%}
+{%- elsif collection.handle == 'puzzles-iq' -%}
+  {%- assign display_title = 'Puzzles' -%}
+{%- endif -%}
+<style>
+@media (max-width: 767px) {
+  .product-grid { grid-template-columns: 1fr !important; display: grid !important; }
+}
+.coll-search-wrap { position:relative; width:100%; margin:0 0 4rem; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+@keyframes search-breathe {
+  0%, 100% { box-shadow: 6px 6px 16px rgba(140,158,180,0.72), -4px -4px 10px rgba(255,255,255,1), 0 0 0 1px transparent; }
+  50%       { box-shadow: 6px 6px 16px rgba(140,158,180,0.72), -4px -4px 10px rgba(255,255,255,1), 0 0 0 1px rgba(190,210,240,0.9); }
+}
+.coll-search-bar { display:flex; align-items:center; gap:0.55rem; padding:0.6rem 1.2rem; cursor:text; flex:1; min-width:0; box-sizing:border-box; border:none; border-radius:9999px; background:linear-gradient(145deg,#ffffff,#e4e8f0); animation: search-breathe 6s ease-in-out infinite; }
+@keyframes coll-rainbow-glow {
+  0%   { box-shadow: 0 0 8px 2px rgba(255,80,80,0.18); border-color: rgba(255,80,80,0.4); }
+  14%  { box-shadow: 0 0 8px 2px rgba(255,160,40,0.18); border-color: rgba(255,160,40,0.4); }
+  28%  { box-shadow: 0 0 8px 2px rgba(220,210,0,0.18); border-color: rgba(220,210,0,0.4); }
+  42%  { box-shadow: 0 0 8px 2px rgba(40,200,80,0.18); border-color: rgba(40,200,80,0.4); }
+  57%  { box-shadow: 0 0 8px 2px rgba(0,190,230,0.18); border-color: rgba(0,190,230,0.4); }
+  71%  { box-shadow: 0 0 8px 2px rgba(60,80,240,0.18); border-color: rgba(60,80,240,0.4); }
+  85%  { box-shadow: 0 0 8px 2px rgba(190,40,230,0.18); border-color: rgba(190,40,230,0.4); }
+  100% { box-shadow: 0 0 8px 2px rgba(255,80,80,0.18); border-color: rgba(255,80,80,0.4); }
+}
+.coll-allbtn,
+.coll-sort__btn {
+  display:flex; align-items:center; justify-content:center;
+  white-space:nowrap; flex-shrink:0;
+  padding:0.6rem 1.4rem;
+  border-radius:9999px;
+  border:none;
+  background:linear-gradient(145deg,#ffffff,#e4e8f0);
+  box-shadow:6px 6px 16px rgba(140,158,180,0.72),-4px -4px 10px rgba(255,255,255,1);
+  color:#111 !important;
+  font-size:13px;
+  font-weight:300;
+  font-family:inherit;
+  text-decoration:none;
+  box-sizing:border-box;
+  cursor:pointer;
+  transition:color 0.18s, font-weight 0.18s;
+}
+.coll-allbtn:hover, .coll-sort__btn:hover { color:{{ sort_color }} !important; }
+.coll-allbtn { margin-left: 1rem; }
+.coll-search-input { border:none; outline:none; background:transparent; font-size:13px; font-weight:300; color:#ff42a1 !important; flex:1; min-width:0; font-family:inherit; }
+.coll-search-input::placeholder { color:rgba(255,66,161,0.4) !important; font-weight:300; }
+.coll-search-drop { display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; background:#fff; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.15); overflow:hidden; z-index:200; max-height:320px; overflow-y:auto; }
+.coll-sort__btns { display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; }
+.coll-sort__btn--active { color:{{ sort_color }} !important; font-weight:600 !important; }
+@media (min-width: 768px) {
+  .coll-sort__btns { flex-wrap:nowrap; gap:10px; margin-left:auto; }
+  .coll-search-wrap { gap:10px; }
+  .coll-search-bar { flex:none; width:340px; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .coll-search-bar { width: 180px !important; }
+  .coll-sort__btn { font-size: 11px !important; padding: 0.45rem 0.8rem !important; }
+  .coll-sort__btns { flex-wrap: nowrap !important; gap: 6px !important; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .coll-search-wrap { flex-wrap: wrap !important; }
+  .coll-sort__btns {
+    width: 100% !important;
+    margin-left: 0 !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-top: 0.75rem !important;
+    justify-content: flex-start !important;
+  }
+}
+@media (max-width: 767px) {
+  .coll-sort__btns { display:grid !important; grid-template-columns:repeat(3,1fr); gap:0.6rem; padding-top:1.25rem; padding-bottom:0.5rem; width:100%; }
+  .coll-sort__btn { justify-content:center; }
+  .coll-allbtn { display:none; }
+}
+@media (max-width: 390px) {
+  .coll-sort__btn { font-size:10px !important; padding:0.35rem 0.75rem !important; }
+}
+.coll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.25,0.46,0.45,0.94), transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  transition-delay: var(--crd-delay, 0s);
+}
+.coll-reveal.coll-visible { opacity: 1; transform: translateY(0); }
+.collection-desc { max-width:860px; margin:0 0 2.5rem; font-size:14px; font-weight:300; line-height:1.8; opacity:0.75; }
+.collection-desc strong { font-weight:700; color:{{ sort_color }}; }
+@media (prefers-reduced-motion: reduce) {
+  .coll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+</style>
+{%- if collection.sort_by == blank -%}<script>(function(){var u=window.location;if(u.search.indexOf('sort_by')===-1){u.replace(u.pathname+'?sort_by=created-descending');}})();</script>{%- endif -%}
+{% paginate collection.products by 250 %}<div class="scroll-reveal collection-page-wrap" style="padding:2rem 1rem;">
+  <div style="max-width:1284px;margin:0 auto">
+    <div style="margin-bottom:2.5rem">
+      <a href="/" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Back
+      </a>
+    </div>
+    <div style="margin-bottom:2.5rem">
+      <h1 class="section-title section-title--{{ color }}">{{ display_title }}</h1>
+      <div class="section-title__line section-title__line--{{ color }}"></div>
+    </div>
+    {%- assign sort_color = '#ff42a1' -%}
+    {%- if color == 'cyan' -%}{%- assign sort_color = '#22d3ee' -%}
+    {%- elsif color == 'yellow' -%}{%- assign sort_color = '#FFB800' -%}
+    {%- endif -%}
+    {%- assign current_sort = collection.sort_by -%}
+    {%- if current_sort == blank -%}{%- assign current_sort = 'manual' -%}{%- endif -%}
+    <div class="coll-search-wrap">
+      <div class="coll-search-bar" onclick="document.getElementById('arcSearchColl').focus()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#ff42a1;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="arcSearchColl" type="text" placeholder="Search for toys..." autocomplete="off" class="coll-search-input">
+      </div>
+      <a href="{{ routes.all_products_collection_url }}" class="coll-allbtn">All Products</a>
+      <div class="coll-sort__btns">
+        {%- assign sort_keys   = 'created-descending,created-ascending,title-ascending,title-descending,price-ascending,price-descending' | split: ',' -%}
+        {%- assign sort_labels = 'Newest,Oldest,A-Z,Z-A,Low to High,High to Low' | split: ',' -%}
+        {%- for key in sort_keys -%}
+          {%- assign is_active = false -%}
+          {%- if current_sort == key -%}{%- assign is_active = true -%}{%- endif -%}
+          <button
+            class="coll-sort__btn{% if is_active %} coll-sort__btn--active{% endif %}"
+            data-sort="{{ key }}"
+          >{{ sort_labels[forloop.index0] }}</button>
+        {%- endfor -%}
+      </div>
+      <div id="arcDropColl" class="coll-search-drop"></div>
+    </div>
+
+    <div class="product-grid" id="colGrid">
+      {%- if current_sort contains 'price' -%}
+        {%- for product in collection.products -%}
+          {%- render 'product-card', product: product, color: color -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for product in collection.products -%}
+          {%- if product.available -%}
+            {%- render 'product-card', product: product, color: color -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- for product in collection.products -%}
+          {%- unless product.available -%}
+            {%- render 'product-card', product: product, color: color -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+    {% if collection.products.size == 0 %}
+      <div style="text-align:center;padding:3rem 0;color:hsl(var(--muted-foreground))">
+        <p style="font-size:18px">No products found</p>
+      </div>
+    {% endif %}
+    {% if paginate.pages > 1 %}
+      <div style="display:flex;justify-content:center;gap:0.5rem;margin-top:2rem">
+        {{ paginate | default_pagination }}
+      </div>
+    {% endif %}
+    {%- if collection.description != blank -%}
+      <div style="max-width:1200px;margin:3rem auto 1rem;color:#444;line-height:1.85;font-size:17px;opacity:0.75;">
+        {{ collection.description }}
+      </div>
+    {%- endif -%}
+    <div style="display:flex;justify-content:center;margin-top:3rem;padding-bottom:1rem;">
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem 1.6rem;border-radius:999px;border:1.5px solid #e2e8f0;background:#fff;color:#555;font-size:13px;font-weight:600;cursor:pointer;transition:border-color 0.15s,color 0.15s;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        Back to Top
+      </button>
+    </div>
+  </div>
+</div>
+{%  endpaginate  %}
+
+<script>
+(function() {
+  var sortColor = '{{ sort_color }}';
+
+  function parseDisplayPrice(card) {
+    var el = card.querySelector('.product-card__price');
+    if (!el) return 0;
+    return parseFloat(el.textContent.replace(/[^0-9.]/g, '')) || 0;
+  }
+
+  function sortGridByDisplayPrice(grid, ascending) {
+    var cards = Array.from(grid.children);
+    cards.sort(function(a, b) {
+      var diff = parseDisplayPrice(a) - parseDisplayPrice(b);
+      return ascending ? diff : -diff;
+    });
+    cards.forEach(function(card) { grid.appendChild(card); });
+  }
+
+  function applyProductLimit() {
+    {%- if collection.handle == 'all' -%}return;{%- endif -%}
+    var limit = window.innerWidth < 768 ? 50 : 100;
+    var grid = document.getElementById('colGrid');
+    if (!grid) return;
+    Array.from(grid.children).forEach(function(card, i) {
+      card.style.display = i < limit ? '' : 'none';
+    });
+  }
+  applyProductLimit();
+  window.addEventListener('resize', applyProductLimit);
+
+  function initCardReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    var grid = document.getElementById('colGrid');
+    if (!grid) return;
+    var cards = Array.from(grid.querySelectorAll('.product-card:not(.coll-revealed)'));
+    if (!cards.length) return;
+    var vh = window.innerHeight;
+    var pending = [];
+    cards.forEach(function(card) {
+      card.classList.add('coll-revealed');
+      var rect = card.getBoundingClientRect();
+      if (rect.top > vh) { pending.push(card); }
+    });
+    if (!pending.length) return;
+    pending.forEach(function(card) { card.classList.add('coll-reveal'); });
+    var batchIdx = 0;
+    var observer = new IntersectionObserver(function(entries) {
+      var entering = entries.filter(function(e) { return e.isIntersecting; });
+      entering.forEach(function(entry, i) {
+        var card = entry.target;
+        card.style.setProperty('--crd-delay', (i * 0.07) + 's');
+        card.classList.add('coll-visible');
+        observer.unobserve(card);
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -10px 0px' });
+    pending.forEach(function(card) { observer.observe(card); });
+  }
+  initCardReveal();
+
+  function setSortActive(activeBtn) {
+    document.querySelectorAll('.coll-sort__btn').forEach(function(b) {
+      b.classList.remove('coll-sort__btn--active');
+      b.style.removeProperty('outline');
+      b.style.removeProperty('outline-offset');
+      b.style.removeProperty('color');
+    });
+    if (!activeBtn) return;
+    activeBtn.classList.add('coll-sort__btn--active');
+  }
+
+  // Highlight whichever button is active on page load
+  var initialActive = document.querySelector('.coll-sort__btn--active');
+  if (initialActive) setSortActive(initialActive);
+
+  document.querySelectorAll('.coll-sort__btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var self = this;
+      var sort = self.dataset.sort;
+      var url = new URL(window.location.href);
+      url.searchParams.set('sort_by', sort);
+
+      setSortActive(self);
+
+      var grid = document.getElementById('colGrid');
+      if (grid) grid.style.opacity = '0.4';
+
+      fetch(url.toString())
+        .then(function(r) { return r.text(); })
+        .then(function(html) {
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var newGrid = doc.getElementById('colGrid');
+          if (newGrid && grid) {
+            grid.innerHTML = newGrid.innerHTML;
+            if (sort === 'price-ascending') sortGridByDisplayPrice(grid, true);
+            if (sort === 'price-descending') sortGridByDisplayPrice(grid, false);
+            grid.style.opacity = '1';
+            applyProductLimit();
+            initCardReveal();
+          }
+          window.history.pushState({}, '', url.toString());
+        })
+        .catch(function() {
+          if (grid) grid.style.opacity = '1';
+        });
+    });
+  });
+  // Collection page search
+  (function(){
+    var input = document.getElementById('arcSearchColl');
+    var drop  = document.getElementById('arcDropColl');
+    if (!input || !drop) return;
+    var t;
+    input.addEventListener('input', function(){
+      var q = this.value.trim();
+      clearTimeout(t);
+      if (q.length < 3) { drop.style.display = 'none'; return; }
+      t = setTimeout(function(){
+        fetch('/search/suggest.json?q=' + encodeURIComponent(q) + '&resources[type]=product&resources[limit]=6')
+          .then(function(r){ return r.json(); })
+          .then(function(data){
+            var p = (data.resources && data.resources.results && data.resources.results.products) || [];
+            if (!p.length) { drop.innerHTML = '<div style="text-align:center;padding:1rem;color:#aaa;font-size:13px;">No results</div>'; drop.style.display = 'block'; return; }
+            var h = '';
+            p.forEach(function(i){
+              var price = i.price ? '$' + parseFloat(i.price).toFixed(2) : '';
+              var img = i.featured_image && i.featured_image.url ? i.featured_image.url.replace(/\.(jpg|png|gif|webp)/, '_80x80.$1') : '';
+              var imgH = img ? '<img src="' + img + '" style="width:44px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0">' : '<div style="width:44px;height:44px;background:#f0f0f0;border-radius:6px;flex-shrink:0"></div>';
+              var ct = i.title.replace(/toylvia/gi, '').replace(/\s*\|\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+              h += '<a href="' + i.url + '" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 1rem;text-decoration:none;color:inherit;border-bottom:1px solid #f5f5f5;">' + imgH + '<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ct + '</div><div style="font-size:12px;color:#ff42a1;font-weight:700;margin-top:2px;">' + price + '</div></div></a>';
+            });
+            drop.innerHTML = h; drop.style.display = 'block';
+          })
+          .catch(function(){ drop.style.display = 'none'; });
+      }, 200);
+    });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); var q = this.value.trim(); if (q) window.location.href = '/search?q=' + encodeURIComponent(q) + '&type=product'; }
+    });
+    input.addEventListener('blur', function(){
+      setTimeout(function(){ drop.style.display = 'none'; }, 160);
+    });
+  })();
+})();
+</script>

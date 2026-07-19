@@ -1,0 +1,21 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Toylvia",
+    "theme_version": "1.0.0",
+    "theme_author": "Toylvia",
+    "theme_documentation_url": "https://toylvia.com",
+    "theme_support_url": "https://toylvia.com/support"
+  },
+    {
+        "name": "Favicon",
+            "settings": [
+                  {
+                          "type": "image_picker",
+                                  "id": "favicon",
+                                          "label": "Favicon image",
+                                                  "info": "32 x 32px .png recommended"
+                                                        }
+                                                            ]
+                                                              }
+]

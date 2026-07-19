@@ -1,0 +1,196 @@
+<style>
+  .product-top-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  @media (min-width: 768px) {
+    .product-top-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+  #product-desc-wrap {
+    display: block;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.9;
+    color: #4b5563;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+  }
+  #product-desc-wrap * {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+  }
+  #product-desc-wrap p {
+    display: block;
+    margin-bottom: 1.25rem;
+    font-size: 18px;
+    line-height: 1.9;
+  }
+  #product-desc-wrap ul, #product-desc-wrap ol {
+    display: block;
+    padding-left: 2rem;
+    margin-bottom: 1.25rem;
+  }
+  #product-desc-wrap li {
+    display: list-item;
+    margin-bottom: 0.75rem;
+    font-size: 18px;
+    line-height: 1.9;
+  }
+  #product-desc-wrap strong, #product-desc-wrap b {
+    font-weight: 800;
+    color: #1a1a2e;
+    font-size: 18px;
+  }
+  #product-desc-wrap h1, #product-desc-wrap h2, #product-desc-wrap h3 {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #1a1a2e;
+    margin: 2rem 0 0.75rem;
+    line-height: 1.3;
+  }
+  #product-desc-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+  }
+  #product-desc-wrap td, #product-desc-wrap th {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f0f0f8;
+    text-align: left;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+</style>
+
+<a class="back-btn" href="{{ product.collections.first.url | default: '/' }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</a>
+<div style="padding:3rem 1.5rem">
+  <div style="max-width:1284px;margin:0 auto">
+
+    <!-- TOP: Image + Info -->
+    <div class="product-top-grid" style="margin-bottom:4rem">
+
+      <!-- LEFT: Gallery -->
+      <div style="min-width:0">
+        <div style="border-radius:1.25rem;overflow:hidden;background:#f8f8fc;position:relative;display:flex;align-items:center;justify-content:center;min-height:400px">
+          <img id="main-image-img"
+            src="{{ product.images[0] | image_url: width: 800, format: 'webp' }}"
+            alt="{{ product.images[0].alt | escape }}"
+            style="width:100%;height:auto;max-height:600px;object-fit:contain;display:block">
+
+          {% if product.images.size > 1 %}
+            <button onclick="prevImage()" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.95);border:none;cursor:pointer;font-size:24px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,0.12);color:#1a1a2e">&#8249;</button>
+            <button onclick="nextImage()" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.95);border:none;cursor:pointer;font-size:24px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,0.12);color:#1a1a2e">&#8250;</button>
+          {% endif %}
+        </div>
+
+        {% if product.images.size > 1 %}
+          <div style="display:flex;gap:0.625rem;overflow-x:auto;padding:1rem 0">
+            {% for image in product.images %}
+              <div onclick="setImage({{ forloop.index0 }})"
+                id="thumb-{{ forloop.index0 }}"
+                style="flex-shrink:0;width:76px;height:76px;border-radius:0.75rem;overflow:hidden;cursor:pointer;border:2.5px solid {% if forloop.first %}#ff4fa3{% else %}#e5e7eb{% endif %};transition:border-color 0.2s">
+                <img src="{{ image | image_url: width: 150, format: 'webp' }}" alt="{{ image.alt | escape }}" style="width:100%;height:100%;object-fit:cover">
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- RIGHT: Info -->
+      <div style="min-width:0">
+
+        <p style="font-size:11px;color:#ff4fa3;margin-bottom:0.75rem;letter-spacing:0.2em;font-weight:700;text-transform:uppercase">{{ product.type }}</p>
+        <h1 class="product-main__title" style="font-size:2rem;font-weight:900;margin-bottom:1rem;color:#1a1a2e;line-height:1.2;text-transform:none;letter-spacing:-0.02em">{{ product.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: "ToyIvia" | remove: "toyivia" | remove: "TOYIVIA" | remove: " | " | remove: "| " | remove: " |" | strip }}</h1>
+        <p style="font-size:2.25rem;font-weight:900;color:#ff4fa3;margin-bottom:1.5rem;letter-spacing:-0.02em">{{ product.selected_or_first_available_variant.price | money }}</p>
+
+        <!-- Trust badges -->
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;padding:0.875rem 1.25rem;background:#f8f8fc;border-radius:1rem;margin-bottom:1.5rem">
+          <span style="font-size:12px;color:#6b7280;display:flex;align-items:center;gap:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4fa3" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Secure Checkout
+          </span>
+          <span style="font-size:12px;color:#6b7280;display:flex;align-items:center;gap:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            Free Shipping
+          </span>
+          <span style="font-size:12px;color:#6b7280;display:flex;align-items:center;gap:0.5rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            30-Day Returns
+          </span>
+        </div>
+
+        {% form 'product', product %}
+          {% if product.variants.size > 1 %}
+          <div style="margin-bottom:1.25rem">
+            <p style="display:block;font-size:12px;font-weight:700;letter-spacing:0.15em;color:#1a1a2e;margin-bottom:0.75rem;text-transform:uppercase">{{ product.options.first }}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem" id="variant-picker">
+              {%- for variant in product.variants -%}
+                <button type="button" onclick="selectVariant(this, {{ variant.id }}, '{{ variant.price | money }}')" data-variant-id="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %} style="padding:0.5rem 1rem;border-radius:999px;border:2px solid {% if forloop.first %}hsl(330,100%,63%){% else %}#e5e7eb{% endif %};background:{% if forloop.first %}hsl(330,100%,63%){% else %}#fff{% endif %};color:{% if forloop.first %}#fff{% else %}#1a1a2e{% endif %};font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s{% unless variant.available %};opacity:0.4;cursor:not-allowed{% endunless %}">{{ variant.title }}<span style="display:block;font-size:11px;font-weight:400;margin-top:2px">{{ variant.price | money }}</span></button>
+              {%- endfor -%}
+            </div>
+            <input type="hidden" name="id" id="selected-variant-id" value="{{ product.variants.first.id }}">
+          </div>
+        {% endif %}
+
+          <button type="submit"
+            style="width:100%;padding:1.125rem;border-radius:999px;background:linear-gradient(180deg,rgba(255,79,163,0.85),rgba(255,79,163,0.75));color:#fff;font-weight:900;font-size:16px;letter-spacing:0.1em;cursor:pointer;border:none;box-shadow:0 0 20px rgba(255,79,163,0.3),0 8px 24px rgba(0,0,0,0.15);text-transform:uppercase"
+            {% unless product.available %}disabled{% endunless %}>
+            {% if product.available %}Add to Cart{% else %}Sold Out{% endif %}
+          </button>
+        {% endform %}
+
+      </div>
+    </div>
+
+    <!-- BOTTOM: Full width description -->
+    {% if product.description != blank %}
+      <div style="border-top:2px solid #f0f0f8;padding-top:3rem">
+        <h2 style="font-size:1.75rem;font-weight:900;color:#1a1a2e;margin-bottom:2rem;letter-spacing:-0.02em;text-transform:uppercase">Product Details</h2>
+        <div id="product-desc-wrap">
+          {{ product.description }}
+        </div>
+        <script>
+          (function(){
+            var el = document.getElementById('product-desc-wrap');
+            if(!el) return;
+            var t = el.innerText || el.textContent;
+            if(t.indexOf('<') !== -1 && el.querySelector('p,ul,strong') === null){
+              el.innerHTML = el.textContent;
+            }
+          })();
+        </script>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  var images = [{% for image in product.images %}"{{ image | image_url: width: 800, format: 'webp' }}"{% unless forloop.last %},{% endunless %}{% endfor %}];
+  var alts = [{% for image in product.images %}"{{ image.alt | escape }}"{% unless forloop.last %},{% endunless %}{% endfor %}];
+  var current = 0;
+  function setImage(idx) {
+    current = idx;
+    var el = document.getElementById('main-image-img');
+    el.src = images[current];
+    el.alt = alts[current];
+    document.querySelectorAll('[id^="thumb-"]').forEach(function(t, i) {
+      t.style.borderColor = i === current ? '#ff4fa3' : '#e5e7eb';
+    });
+  }
+  function nextImage() { setImage((current + 1) % images.length); }
+  function prevImage() { setImage((current - 1 + images.length) % images.length); }
+</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "presets": [{ "name": "Product" }]
+}
+{% endschema %}

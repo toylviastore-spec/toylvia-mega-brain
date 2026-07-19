@@ -1,0 +1,368 @@
+{% schema %}
+{
+  "name": "Liquid Glass Hero",
+  "settings": [],
+  "presets": [{ "name": "Liquid Glass Hero" }]
+}
+{% endschema %}
+
+<style>
+#clg-hero {
+  padding: 32px 16px 8px;
+}
+
+#clg-hero .clg-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 20px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+#clg-hero .clg-box {
+  position: relative;
+  width: 280px;
+  height: 310px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 30px 20px;
+  transition: 0.5s;
+  text-decoration: none;
+}
+
+#clg-hero .clg-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50px;
+  width: 50%;
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  transform: skewX(15deg);
+  transition: 0.5s;
+}
+
+#clg-hero .clg-box::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50px;
+  width: 50%;
+  height: 100%;
+  background: #fff;
+  border-radius: 8px;
+  transform: skewX(15deg);
+  transition: 0.5s;
+  filter: blur(30px);
+}
+
+#clg-hero .clg-box:hover::before,
+#clg-hero .clg-box:hover::after {
+  transform: skewX(0deg);
+  left: 20px;
+  width: calc(100% - 90px);
+}
+
+/* Per-card gradients */
+#clg-hero .clg-box:nth-child(1)::before,
+#clg-hero .clg-box:nth-child(1)::after { background: linear-gradient(315deg, #ffbc00, #ff0058); }
+
+#clg-hero .clg-box:nth-child(2)::before,
+#clg-hero .clg-box:nth-child(2)::after { background: linear-gradient(315deg, #a855f7, #ff0058); }
+
+#clg-hero .clg-box:nth-child(3)::before,
+#clg-hero .clg-box:nth-child(3)::after { background: linear-gradient(315deg, #03a9f4, #00d0ff); }
+
+#clg-hero .clg-box:nth-child(4)::before,
+#clg-hero .clg-box:nth-child(4)::after { background: linear-gradient(315deg, #4dff03, #00d0ff); }
+
+#clg-hero .clg-box:nth-child(5)::before,
+#clg-hero .clg-box:nth-child(5)::after { background: linear-gradient(315deg, #ffbc00, #ff6b9d); }
+
+#clg-hero .clg-box:nth-child(6)::before,
+#clg-hero .clg-box:nth-child(6)::after { background: linear-gradient(315deg, #f87171, #a855f7); }
+
+/* Floating orb spans */
+#clg-hero .clg-box .clg-orbs {
+  display: block;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#clg-hero .clg-box .clg-orbs::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 0;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: 0.1s;
+  animation: clg-float 2s ease-in-out infinite;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+#clg-hero .clg-box:hover .clg-orbs::before {
+  top: -50px; left: 50px;
+  width: 100px; height: 100px;
+  opacity: 1;
+}
+
+#clg-hero .clg-box .clg-orbs::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 100%; height: 100%;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: 0.5s;
+  animation: clg-float 2s ease-in-out infinite;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  animation-delay: -1s;
+}
+
+#clg-hero .clg-box:hover .clg-orbs::after {
+  bottom: -50px; right: 50px;
+  width: 100px; height: 100px;
+  opacity: 1;
+}
+
+@keyframes clg-float {
+  0%, 100% { transform: translateY(10px); }
+  50%       { transform: translateX(-10px); }
+}
+
+/* Glass content card */
+#clg-hero .clg-content {
+  position: relative;
+  left: 0;
+  padding: 20px 32px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  border-radius: 8px;
+  z-index: 1;
+  transition: 0.5s;
+  color: #fff;
+  width: 100%;
+  text-align: center;
+}
+
+#clg-hero .clg-box:hover .clg-content {
+  left: -25px;
+  padding: 40px 32px;
+}
+
+#clg-hero .clg-prod-img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#clg-hero .clg-title {
+  font-size: 1.6em;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 1px 3px rgba(0,0,0,0.8);
+}
+
+#clg-hero .clg-slogan {
+  font-size: 0.9em;
+  color: #fff;
+  line-height: 1.4em;
+  margin-bottom: 14px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.9), 0 1px 3px rgba(0,0,0,0.7);
+}
+
+#clg-hero .clg-btn {
+  display: inline-block;
+  font-size: 0.95em;
+  color: #111;
+  background: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Search bar */
+.clg-allbtn {
+  display: flex; align-items: center; justify-content: center; white-space: nowrap; flex-shrink: 0;
+  padding: 0.8rem 1.4rem; border-radius: 9999px;
+  background: linear-gradient(145deg, #ffffff, #e4e8f0); color: #111; font-weight: 300; font-size: 15px;
+  text-decoration: none; border: none;
+  box-shadow: 6px 6px 16px rgba(140,158,180,0.72), -4px -4px 10px rgba(255,255,255,1);
+  box-sizing: border-box; transition: color 0.18s;
+}
+.clg-allbtn:hover { color: #ff42a1; }
+#clg-hero .all-products-btn input::placeholder { color: rgba(255,66,161,0.4); font-weight: 300; }
+#clg-hero .all-products-btn {
+  border: 1px solid rgba(220,230,248,0.06) !important;
+}
+@media (max-width: 1023px) { .clg-allbtn { display: none !important; } }
+@media (max-width: 767px) {
+  #clg-hero { padding: 16px 8px 8px; }
+
+  /* Force 2-column grid, ignore flex */
+  #clg-hero .clg-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+    padding: 10px 8px !important;
+  }
+
+  #clg-hero .clg-box {
+    width: 100% !important;
+    height: 210px !important;
+    margin: 0 !important;
+  }
+
+  /* Tighten the skewed slab for narrow cards */
+  #clg-hero .clg-box::before,
+  #clg-hero .clg-box::after {
+    left: 20px;
+    width: 55%;
+  }
+  #clg-hero .clg-box:hover::before,
+  #clg-hero .clg-box:hover::after {
+    left: 8px;
+    width: calc(100% - 40px);
+  }
+
+  #clg-hero .clg-content { padding: 12px 14px; }
+  #clg-hero .clg-prod-img { width: 70px; height: 70px; margin-bottom: 8px; }
+  #clg-hero .clg-title { font-size: 1em; letter-spacing: 0.02em; }
+  #clg-hero .clg-slogan { font-size: 0.72em; margin-bottom: 8px; }
+  #clg-hero .clg-btn { font-size: 0.78em; padding: 5px 10px; }
+}
+</style>
+
+<section id="clg-hero" class="clg-hero">
+  <div class="clg-grid">
+
+    <a href="/collections/building-blocks" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (3).png' | asset_url }}" alt="Building">
+        <div class="clg-title">Building</div>
+        <div class="clg-slogan">Stack. Click. Create.</div>
+      </div>
+    </a>
+
+    <a href="/collections/collectibles" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (4).png' | asset_url }}" alt="Collectibles">
+        <div class="clg-title">Collectibles</div>
+        <div class="clg-slogan">Rare finds. Bold drops.</div>
+      </div>
+    </a>
+
+    <a href="/collections/vehicles" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (5).png' | asset_url }}" alt="Vehicles">
+        <div class="clg-title">Vehicles</div>
+        <div class="clg-slogan">Race past every limit.</div>
+      </div>
+    </a>
+
+    <a href="/collections/toy-blasters" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (6).png' | asset_url }}" alt="Blasters">
+        <div class="clg-title">Blasters</div>
+        <div class="clg-slogan">Aim. Fire. Win.</div>
+      </div>
+    </a>
+
+    <a href="/collections/plush-toys" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (1).png' | asset_url }}" alt="Plush">
+        <div class="clg-title">Plush</div>
+        <div class="clg-slogan">Soft hugs all day.</div>
+      </div>
+    </a>
+
+    <a href="/collections/puzzles-iq" class="clg-box">
+      <span class="clg-orbs"></span>
+      <div class="clg-content">
+        <img class="clg-prod-img" src="{{ '1 (2).png' | asset_url }}" alt="Puzzles">
+        <div class="clg-title">Puzzles</div>
+        <div class="clg-slogan">Solve the twister.</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="all-products-btn__wrapper" style="display:flex;justify-content:center;margin-top:8px;position:relative;z-index:10;padding:8px 16px;">
+    <div class="arc-search-wrap" style="position:relative;width:100%;max-width:1000px;margin:0 auto;display:flex;gap:10px;align-items:stretch;">
+      <div class="all-products-btn" style="display:flex;align-items:center;gap:0.55rem;padding:0.8rem 1.5rem;cursor:text;flex:1;min-width:0;box-sizing:border-box;background:linear-gradient(145deg,#ffffff,#e4e8f0) !important;box-shadow:6px 6px 16px rgba(140,158,180,0.72),-4px -4px 10px rgba(255,255,255,1) !important;border-radius:9999px;" onclick="document.getElementById('arcSearchQ2').focus()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="arcSearchQ2" type="text" placeholder="Search for toys..." autocomplete="off" style="border:none;outline:none;background:transparent;font-size:15px;font-weight:300;color:#ff42a1;flex:1;min-width:0;font-family:inherit;" oninput="typeof arcSearch==='function'&&arcSearch(this.value,'arcDrop2')" onkeydown="if(event.key==='Enter'){event.preventDefault();typeof arcGo==='function'&&arcGo(this.value)}" onblur="setTimeout(function(){var d=document.getElementById('arcDrop2');if(d)d.style.display='none';},160)">
+      </div>
+      <a href="{{ routes.all_products_collection_url }}" class="clg-allbtn">All Products</a>
+      <div id="arcDrop2" style="display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.15);overflow:hidden;z-index:200;max-height:320px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var _arcT;
+  function arcPositionDrop(d) {
+    if (!d) return;
+    var wrap = document.querySelector('.arc-search-wrap');
+    if (!wrap) return;
+    var r = wrap.getBoundingClientRect();
+    d.style.top = (r.bottom + 6) + 'px';
+    d.style.left = r.left + 'px';
+    d.style.width = r.width + 'px';
+  }
+  window.arcSearch = function (q, dropId) {
+    var d = document.getElementById(dropId || 'arcDrop2');
+    if (!d) return;
+    if (!q || q.trim().length < 3) { d.style.display = 'none'; return; }
+    clearTimeout(_arcT);
+    _arcT = setTimeout(function () {
+      fetch('/search/suggest.json?q=' + encodeURIComponent(q.trim()) + '&resources[type]=product&resources[limit]=6')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var p = (data.resources && data.resources.results && data.resources.results.products) || [];
+          if (!p.length) { d.innerHTML = '<div style="text-align:center;padding:1rem;color:#aaa;font-size:13px;">No results</div>'; d.style.display = 'block'; return; }
+          var h = '';
+          p.forEach(function (i) {
+            var price = i.price ? '$' + parseFloat(i.price).toFixed(2) : '';
+            var img = i.featured_image && i.featured_image.url ? i.featured_image.url.replace(/\.(jpg|png|gif|webp)/, '_80x80.$1') : '';
+            var imgH = img ? '<img src="' + img + '" style="width:44px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0">' : '<div style="width:44px;height:44px;background:#f0f0f0;border-radius:6px;flex-shrink:0"></div>';
+            var ct = i.title.replace(/toylvia/gi,'').replace(/\s*\|\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+            h += '<a href="' + i.url + '" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 1rem;text-decoration:none;color:inherit;border-bottom:1px solid #f5f5f5;">' + imgH + '<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ct + '</div><div style="font-size:12px;color:#ff42a1;font-weight:700;margin-top:2px;">' + price + '</div></div></a>';
+          });
+          d.innerHTML = h; d.style.display = 'block';
+        })
+        .catch(function () { d.style.display = 'none'; });
+    }, 200);
+  };
+  window.arcGo = function (q) { if (q && q.trim()) window.location.href = '/search?q=' + encodeURIComponent(q.trim()) + '&type=product'; };
+  window.addEventListener('scroll', function () { var d = document.getElementById('arcDrop2'); if (d && d.style.display !== 'none') arcPositionDrop(d); }, { passive: true });
+})();
+</script>

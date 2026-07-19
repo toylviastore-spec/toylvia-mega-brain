@@ -1,0 +1,59 @@
+{%- assign color = section.settings.color_theme -%}
+<style></style>
+
+<div class="fc-section" style="padding:2rem 3rem;">
+  <div style="max-width:1284px;margin:0 auto">
+    <div style="padding-bottom:1rem;margin-bottom:1.5rem;text-align:center;">
+      <h2 class="section-title section-title--{{ color }}">{{ section.settings.title }}</h2>
+      <div class="section-title__line section-title__line--{{ color }}"></div>
+    </div>
+
+    {%- if section.settings.collection != blank -%}
+      {%- assign collection = section.settings.collection -%}
+
+<div class="product-grid" id="fcGrid-{{ section.id }}">
+      {%- assign shown = 0 -%}
+          {%- for product in collection.products limit: 50 -%}
+                  {%- if product.available -%}
+                            {%- assign shown = shown | plus: 1 -%}
+                                      {%- if shown <= section.settings.products_to_show -%}
+                                                    {%- render 'product-card', product: product, color: color, badge_idx: shown -%}
+                                                              {%- endif -%}
+                                                                      {%- endif -%}
+                                                                            {%- endfor -%}
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-top:2rem">
+        <a href="{{ collection.url }}" class="see-all-btn see-all-btn--{{ color }}">SEE ALL</a>
+      </div>
+    {%- else -%}
+      <div style="text-align:center;padding:3rem 0;color:hsl(var(--muted-foreground))">
+        <p style="font-size:18px">No collection selected</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Featured Collection",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Section title", "default": "Fresh Drops" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 4, "max": 16, "step": 1, "default": 8 },
+    {
+      "type": "select",
+      "id": "color_theme",
+      "label": "Color theme",
+      "options": [
+        { "value": "pink", "label": "Pink" },
+        { "value": "cyan", "label": "Cyan" },
+        { "value": "yellow", "label": "Yellow" }
+      ],
+      "default": "pink"
+    }
+  ],
+  "presets": [{ "name": "Featured Collection" }]
+}
+{% endschema %}

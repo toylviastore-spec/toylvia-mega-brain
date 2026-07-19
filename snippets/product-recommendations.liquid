@@ -1,0 +1,108 @@
+<style>
+.product-recs__panel { padding: 2rem; border-radius: 1.25rem; background: linear-gradient(135deg, rgba(255,66,161,0.18) 0%, rgba(255,200,80,0.12) 50%, rgba(34,211,238,0.18) 100%); }
+@media (max-width: 599px) { .product-recs__panel { padding: 1.25rem; } }
+#product-recs-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+@media (max-width: 1023px) { #product-recs-grid { grid-template-columns: repeat(2,1fr) !important; } }
+@media (max-width: 599px)  { #product-recs-grid { grid-template-columns: 1fr !important; } }
+#product-recs-grid .rec-card { background:rgba(255,255,255,0.52); backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3); border:1.5px solid rgba(255,255,255,0.5); border-radius:1rem; box-shadow:0 4px 16px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04); display:flex; flex-direction:column; overflow:hidden; }
+#product-recs-grid .rec-card__img { display:block; aspect-ratio:1; overflow:hidden; background:rgba(250,250,248,0.4); }
+#product-recs-grid .rec-card__img img { width:100%; height:100%; object-fit:cover; display:block; }
+#product-recs-grid .rec-card__body { padding:0.75rem 0.85rem 0.9rem; display:flex; flex-direction:column; flex:1; gap:0.4rem; }
+#product-recs-grid .rec-card__title { text-decoration:none; color:inherit; font-size:0.83rem; font-weight:700; line-height:1.35; }
+#product-recs-grid .rec-card__foot { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:auto; }
+#product-recs-grid .rec-card__price { font-size:0.95rem; font-weight:800; color:#ff42a1; }
+#product-recs-grid .rec-card__btn { white-space:nowrap; flex-shrink:0; padding:0.48rem 0.95rem; font-size:11.4px; }
+</style>
+
+<div id="product-recs" data-product-id="{{ product.id }}" data-collection="{{ product.collections.first.handle | default: '' }}" style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem 0.75rem;">
+  <h2 style="font-size:1.4rem;font-weight:800;margin:0 0 1.25rem;color:hsl(var(--foreground));">Related Toys</h2>
+  <div class="product-recs__panel">
+    <div id="product-recs-grid"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var wrap = document.getElementById('product-recs');
+  var grid = document.getElementById('product-recs-grid');
+  if (!wrap || !grid) return;
+  var pid = wrap.dataset.productId;
+  var collHandle = wrap.dataset.collection;
+
+  function buildCards(products) {
+    return products.map(function(p) {
+      var img = p.featured_image || (p.images && p.images[0] && p.images[0].src) || '';
+      var variant = p.variants && p.variants[0];
+      var price = variant ? (variant.price / 100).toFixed(2) : '0.00';
+      var compare = variant && variant.compare_at_price && variant.compare_at_price > variant.price
+        ? '<span style="text-decoration:line-through;color:#bbb;font-size:0.82em;margin-left:4px;">$' + (variant.compare_at_price / 100).toFixed(2) + '</span>'
+        : '';
+      var variantId = variant ? variant.id : '';
+      var hasVariants = p.variants && p.variants.length > 1;
+      var title = p.title.replace(/toylvia/gi,'').replace(/\s*\|\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+      var grabBtn = hasVariants
+        ? '<a href="' + p.url + '" class="rec-card__btn product-card__cta product-card__cta--pink" style="text-decoration:none;text-align:center;">Grab It</a>'
+        : '<button class="rec-card__btn product-card__cta product-card__cta--pink" onclick="event.preventDefault();recAddToCart(' + variantId + ',this)">Grab It</button>';
+      return '<div class="rec-card">'
+        + '<a href="' + p.url + '" class="rec-card__img">'
+        + (img ? '<img src="' + img + '" alt="' + title.replace(/"/g,'&quot;') + '">' : '')
+        + '</a>'
+        + '<div class="rec-card__body">'
+        + '<a href="' + p.url + '" class="rec-card__title">' + title + '</a>'
+        + '<div class="rec-card__foot">'
+        + '<div class="rec-card__price">$' + price + compare + '</div>'
+        + grabBtn
+        + '</div>'
+        + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function renderProducts(products) {
+    products = products.slice(0, 4);
+    if (!products.length) { wrap.style.display = 'none'; return; }
+    grid.innerHTML = buildCards(products);
+  }
+
+  function fallbackToCollection() {
+    if (!collHandle) { wrap.style.display = 'none'; return; }
+    fetch('/collections/' + collHandle + '/products.json?limit=8')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var products = (data.products || []).filter(function(p) { return String(p.id) !== String(pid); });
+        renderProducts(products);
+      })
+      .catch(function() { wrap.style.display = 'none'; });
+  }
+
+  fetch('/recommendations/products.json?product_id=' + pid + '&limit=4&intent=related')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var products = (data.products || []).filter(function(p) { return String(p.id) !== String(pid); });
+      if (!products.length) { fallbackToCollection(); return; }
+      renderProducts(products);
+    })
+    .catch(function() { fallbackToCollection(); });
+})();
+
+function recAddToCart(variantId, btn) {
+  btn.disabled = true;
+  btn.textContent = 'Adding...';
+  fetch('/cart/add.js', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function() {
+    btn.textContent = 'Added!';
+    return fetch('/cart.js').then(function(r) { return r.json(); });
+  })
+  .then(function(cart) {
+    if (window.renderCart) window.renderCart(cart);
+    if (window.openCartDrawer) window.openCartDrawer();
+    setTimeout(function() { btn.disabled = false; btn.textContent = 'Grab It'; }, 2000);
+  })
+  .catch(function() { btn.disabled = false; btn.textContent = 'Grab It'; });
+}
+</script>

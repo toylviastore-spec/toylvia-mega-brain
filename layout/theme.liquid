@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} — {{ shop.name }}</title>
+  <meta name="description" content="{{ page_description | escape }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  {{ content_for_header }}
+    {% if settings.favicon != blank %}
+          <link rel="shortcut icon" href="{{ settings.favicon | image_url: width: 32, height: 32 }}" type="image/png">
+    {% endif %}
+  {{ 'toylvia.css' | asset_url | stylesheet_tag }}
+  <style>
+    :root {
+      --background: 220 20% 95%;
+      --foreground: 215 40% 15%;
+      --card: 0 0% 100%;
+      --card-foreground: 215 40% 15%;
+      --primary: 330 100% 63%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 187 85% 53%;
+      --secondary-foreground: 0 0% 100%;
+      --muted: 210 20% 96%;
+      --muted-foreground: 215 15% 55%;
+      --accent: 48 100% 62%;
+      --accent-foreground: 215 40% 15%;
+      --destructive: 0 84% 60%;
+      --border: 214 25% 92%;
+      --ring: 330 100% 63%;
+      --radius: 0.75rem;
+      --toylvia-pink: 330 100% 63%;
+      --toylvia-cyan: 187 85% 53%;
+      --toylvia-yellow: 48 100% 62%;
+      --toylvia-purple: 280 70% 55%;
+      --toylvia-green: 140 65% 42%;
+      --toylvia-orange: 25 100% 55%;
+    }
+  
+  
+/* ADD TO CART — pink override */
+.product-main__cta {
+  background: #ff42a1 !important;
+  color: #fff !important;
+  box-shadow: 0 4px 18px rgba(255,66,161,0.38) !important;
+}
+.product-main__cta:hover {
+  background: linear-gradient(135deg, #e0007a 0%, #ff42a1 100%) !important;
+  box-shadow: 0 6px 26px rgba(255,66,161,0.52) !important;
+  transform: translateY(-2px);
+}
+.product-main__cta:disabled {
+  background: #ccc !important;
+  box-shadow: none !important;
+}
+/* Product image — wider column + shadow */
+@media (min-width: 900px) {
+  .product-main__grid { grid-template-columns: 1.35fr 1fr !important; }
+}
+.product-main__main-image {
+  box-shadow: 0 6px 30px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.05) !important;
+  background: #fafaf8 !important;
+  border-radius: 1.25rem !important;
+}
+/* Thumbnail active border */
+.product-main__thumbs img { border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s; }
+.product-main__thumbs img.active,
+.product-main__thumbs img:hover { border-color: #ff42a1 !important; transform: translateY(-2px); opacity: 1 !important; }
+/* Product description paragraphs — never pink */
+#pdc-desc p { color: #333 !important; }
+#pdc-desc p span, #pdc-desc p font { color: #333 !important; }
+</style>
+<style>
+.product-card { border: none !important; outline: 3.5px solid transparent; outline-offset: 0; transition: outline-color 0.5s ease; }
+.product-card--cyan:hover { outline-color: hsla(187,85%,53%,0.7); }
+.product-card--pink:hover { outline-color: hsla(330,100%,63%,0.7); }
+.product-card--yellow:hover { outline-color: hsla(48,100%,62%,0.7); }
+</style>
+</head>
+<body>
+{% render 'toylvia-loader' %}
+<canvas id="tlv-global-grid" style="position:fixed;inset:0;width:100%;height:100%;z-index:9990;pointer-events:none;opacity:0.18;transition:opacity 0.4s ease;-webkit-mask-image:linear-gradient(to right,transparent,black 18%,black 82%,transparent),linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);-webkit-mask-composite:destination-in;mask-image:linear-gradient(to right,transparent,black 18%,black 82%,transparent),linear-gradient(to bottom,transparent,black 10%,black 90%,transparent);mask-composite:intersect;"></canvas>
+<script>
+(function(){
+  var canvas = document.getElementById('tlv-global-grid');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  function fit(){ var dpr = window.devicePixelRatio||1; W = window.innerWidth; H = window.innerHeight; canvas.width = W*dpr; canvas.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  fit(); window.addEventListener('resize', fit);
+  var kinds = ['ring','triangle','cross','square','dot','line','arc','hexagon'];
+  var shapes = [];
+  for(var i=0;i<42;i++){ shapes.push({ kind:kinds[Math.floor(Math.random()*kinds.length)], x:Math.random()*W, y:Math.random()*H, size:10+Math.random()*50, rot:Math.random()*Math.PI*2, phase:Math.random()*Math.PI*2, speed:0.4+Math.random()*1.6, pink:Math.random()<0.5 }); }
+  function draw(t){
+    var time = t/1000; ctx.clearRect(0,0,W,H);
+    var gs=44, gb=0.18+0.15*Math.sin(time*0.5);
+    ctx.strokeStyle='rgba(110,90,200,'+gb+')'; ctx.lineWidth=1;
+    ctx.beginPath();
+    for(var x=0;x<=W;x+=gs){ ctx.moveTo(x,0); ctx.lineTo(x,H); }
+    for(var y=0;y<=H;y+=gs){ ctx.moveTo(0,y); ctx.lineTo(W,y); }
+    ctx.stroke();
+    for(var xi=0;xi<=W;xi+=gs) for(var yi=0;yi<=H;yi+=gs){ var p=0.3+0.7*Math.sin(time*0.9+(xi+yi)*0.012); ctx.fillStyle='rgba(255,90,168,'+(p*0.4)+')'; ctx.beginPath(); ctx.arc(xi,yi,1.8,0,Math.PI*2); ctx.fill(); }
+    shapes.forEach(function(s){ var p=0.35+0.65*Math.sin(time*s.speed+s.phase), a=p*0.7; var col=s.pink?'rgba(255,90,168,'+a+')':'rgba(34,211,238,'+a+')'; ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot+time*0.15*s.speed); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1.5; var sz=s.size, h=sz/2;
+      if(s.kind==='ring'){ ctx.beginPath(); ctx.arc(0,0,h,0,Math.PI*2); ctx.stroke(); }
+      else if(s.kind==='triangle'){ ctx.beginPath(); ctx.moveTo(0,-h); ctx.lineTo(h,h); ctx.lineTo(-h,h); ctx.closePath(); ctx.stroke(); }
+      else if(s.kind==='cross'){ ctx.beginPath(); ctx.moveTo(-h,0); ctx.lineTo(h,0); ctx.moveTo(0,-h); ctx.lineTo(0,h); ctx.stroke(); }
+      else if(s.kind==='square'){ ctx.strokeRect(-h,-h,sz,sz); }
+      else if(s.kind==='dot'){ ctx.beginPath(); ctx.arc(0,0,2+sz*0.06,0,Math.PI*2); ctx.fill(); }
+      else if(s.kind==='line'){ ctx.beginPath(); ctx.moveTo(-h,0); ctx.lineTo(h,0); ctx.stroke(); }
+      else if(s.kind==='arc'){ ctx.beginPath(); ctx.arc(0,0,h,0,Math.PI*1.3); ctx.stroke(); }
+      else if(s.kind==='hexagon'){ ctx.beginPath(); for(var i=0;i<6;i++){ var ang=(Math.PI/3)*i,px=Math.cos(ang)*h,py=Math.sin(ang)*h; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); ctx.stroke(); }
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+    <!-- BRAND LOADER -->
+<div id="brand-loader" role="status" aria-label="Loading">
+  <div class="pl">
+    <div class="pl__dot"></div>
+    <div class="pl__dot"></div>
+    <div class="pl__dot pl__dot--red pl__dot--sm"></div>
+    <div class="pl__dot"></div>
+    <div class="pl__dot pl__dot--yellow pl__dot--lg"></div>
+    <div class="pl__dot"></div>
+    <div class="pl__dot pl__dot--blue pl__dot--sm"></div>
+    <div class="pl__dot"></div>
+    <div class="pl__dot pl__dot--green pl__dot--sm"></div>
+  </div>
+</div>
+<!-- END BRAND LOADER -->
+<script>
+(function(){
+  function hideBrandLoader(){
+    var bl=document.getElementById('brand-loader');
+    if(bl) bl.classList.add('bl-hidden');
+  }
+  if(document.readyState==='complete') hideBrandLoader();
+  else window.addEventListener('load', hideBrandLoader);
+})();
+</script>
+  {% section 'announcement-bar' %}
+  {% section 'header' %}
+  <main id="MainContent" class="toylvia-main">
+{%- assign _is_support = false -%}
+{%- if request.page_type == 'index' or request.page_type == 'cart' or request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'policy' -%}
+  {%- assign _is_support = true -%}
+{%- elsif request.page_type == 'page' and (page.handle == 'faq' or page.handle == 'contact' or page.handle == 'return-policy' or page.handle == 'about-us' or page.handle contains 'shipping') -%}
+  {%- assign _is_support = true -%}
+{%- endif -%}
+{%- unless _is_support %}{% render 'fish-swim' %}{% endunless -%}
+{% if request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'policy' or request.page_type == 'page' %}<style>.back-btn{margin-left:50px!important;}@media(max-width:900px){.back-btn{margin-left:20px!important;}}</style>{% endif %}{% if request.page_type == 'blog' or request.page_type == 'article' or request.page_type == 'policy' or (request.page_type == 'page' and page.handle != 'faq' and page.handle != 'contact' and page.handle != 'return-policy') %}<a class="back-btn" href="javascript:history.back()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</a>{% endif %}
+   {{ content_for_layout }}
+  </main>
+  {% unless request.page_type == 'policy' %}{% section 'newsletter' %}{% endunless %}
+  {% section 'footer' %}
+  {% section 'chat-widget' %}
+  
+  {% render 'cart-drawer' %}
+  <script src="{{ 'toylvia.js' | asset_url }}" defer></script>
+  <!-- START TOYLVIA CART FIX -->
+<script>
+// Stock registry: server-rendered for every variant currently in the cart.
+// Priority: custom metafield > Shopify inventory_quantity. All products capped by real stock.
+window.tvStockMap = {
+  {%- for item in cart.items -%}
+    {%- assign sf_stock = item.variant.metafields.custom.stepper_max.value | plus: 0 -%}
+    {%- if sf_stock > 0 -%}
+      "{{ item.variant_id }}": {{ sf_stock }},
+    {%- elsif item.variant.inventory_quantity > 0 -%}
+      "{{ item.variant_id }}": {{ item.variant.inventory_quantity }},
+    {%- else -%}
+      "{{ item.variant_id }}": 0,
+    {%- endif -%}
+  {%- endfor -%}
+};
+// Merge sessionStorage so product-page data for non-carted variants is available too
+try {
+  var _ss = JSON.parse(sessionStorage.getItem('tvStockMap') || '{}');
+  Object.keys(_ss).forEach(function(k) { if (window.tvStockMap[k] == null) window.tvStockMap[k] = _ss[k]; });
+} catch(e) {}
+
+window.updateQuantity = function(id, qty, variantId) {
+  // Enforce stock ceiling before writing to cart
+  if (variantId != null && window.tvStockMap) {
+    var maxQty = window.tvStockMap[String(variantId)];
+    if (maxQty != null && qty > maxQty) qty = maxQty;
+  }
+  if (qty < 0) qty = 0;
+  fetch('/cart/change.js', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: id, quantity: parseInt(qty) })
+  }).then(function(res) { return res.json(); }).then(function(cart) { window.renderCart(cart); });
+};
+
+window.addProduct = function(variantId) {
+  fetch('/cart/add.js', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: [{ id: String(variantId), quantity: 1 }] })
+  }).then(function(res) { return res.json(); }).then(function() {
+    fetch('/cart.js').then(function(res) { return res.json(); }).then(function(cart) { window.renderCart(cart); });
+  });
+};
+
+window.renderCart = function(cart) {
+  if (!cart) return;
+
+  var count = cart.item_count || 0;
+  var countBadge = document.querySelector('[data-cart-count]');
+  if (countBadge) {
+    countBadge.textContent = count;
+    countBadge.style.display = count > 0 ? 'flex' : 'none';
+  }
+  var priceLabel = document.querySelector('[data-cart-price]');
+  if (priceLabel) {
+    priceLabel.textContent = '$' + (cart.total_price / 100).toFixed(2);
+    priceLabel.style.display = count > 0 ? 'inline' : 'none';
+  }
+
+  var container = document.getElementById('cartDrawerItems');
+  var total = document.getElementById('cartDrawerTotal');
+  var upsell = document.getElementById('cartUpsell');
+
+  if (!container) return;
+
+  var btnBase = 'width:32px;height:32px;background:none;border:none;font-size:18px;font-weight:900;color:#ff42a1;display:flex;align-items:center;justify-content:center;box-shadow:none;padding:0;';
+
+  container.innerHTML = (cart.items || []).map(function(item) {
+    var maxQty = (window.tvStockMap && window.tvStockMap[String(item.variant_id)] != null)
+      ? window.tvStockMap[String(item.variant_id)]
+      : Infinity;
+    var atMax = maxQty !== Infinity && item.quantity >= maxQty;
+    var title = item.product_title.replace(/toylvia/gi,'').replace(/\s*\|\s*/g,' ').replace(/\s{2,}/g,' ').trim();
+    var price = '$' + (item.line_price / 100).toFixed(2);
+    var minusBtn = '<button class="cart-qty-btn" onclick="event.stopPropagation(); window.updateQuantity(\'' + item.key + '\', ' + (item.quantity - 1) + ')" style="' + btnBase + 'cursor:pointer;">−</button>';
+    var plusBtn = atMax
+      ? '<button class="cart-qty-btn" disabled style="' + btnBase + 'opacity:0.3;cursor:not-allowed;">+</button>'
+      : '<button class="cart-qty-btn" onclick="event.stopPropagation(); window.updateQuantity(\'' + item.key + '\', ' + (item.quantity + 1) + ', ' + item.variant_id + ')" style="' + btnBase + 'cursor:pointer;">+</button>';
+    return '<div style="display:flex;gap:12px;border-bottom:1px solid #f0f0f0;padding:14px 0;">'
+      + '<img src="' + item.image + '" width="60" height="60" style="border-radius:12px;object-fit:cover;flex-shrink:0;">'
+      + '<div style="flex:1;min-width:0;">'
+      + '<div style="font-size:13px;font-weight:700;line-height:1.35;margin-bottom:8px;">' + title + '</div>'
+      + '<div style="display:flex;align-items:center;gap:10px;">'
+      + '<div style="display:inline-flex;align-items:center;border:2px solid #ff42a1;border-radius:999px;background:#fff;overflow:hidden;">'
+      + minusBtn
+      + '<span style="padding:0 8px;font-weight:800;font-size:14px;color:#111;">' + item.quantity + '</span>'
+      + plusBtn
+      + '</div>'
+      + '<span style="font-weight:800;font-size:14px;color:#111;">' + price + '</span>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }).join('') || '<div style="text-align:center;padding:2rem;color:#888;">Your cart is empty.</div>';
+
+  if (upsell) {
+    upsell.innerHTML = '<div style="display:flex;align-items:center;gap:12px;background:#fff8fc;padding:12px 14px;border:2px solid #ff42a1;border-radius:18px;">'
+      + '<img src="https://toylvia.com/cdn/shop/files/sprunki-plush-toylvia.webp" width="52" height="52" style="border-radius:10px;object-fit:cover;flex-shrink:0;">'
+      + '<div style="flex:1;min-width:0;">'
+      + '<div style="font-size:13px;font-weight:700;color:#111;">Sprunki Plush Toy</div>'
+      + '<div style="font-size:13px;color:#ff42a1;font-weight:800;margin-top:2px;">$12.99</div>'
+      + '</div>'
+      + '<button class="cart-qty-btn" onclick="event.stopPropagation(); window.addProduct(\'56158105698635\')" style="background:#ff42a1;color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(255,66,161,0.35);">Add</button>'
+      + '</div>';
+  }
+
+  if (total) total.textContent = (cart.total_price / 100).toFixed(2) + '$';
+};
+
+// init badge on page load
+fetch('/cart.js').then(function(r){ return r.json(); }).then(function(cart){ window.renderCart(cart); });
+</script>
+
+<!-- END TOYLVIA CART FIX -->
+
+
+{% assign _h = page.handle %}
+{% if request.page_type == 'page' and (_h == 'contact' or _h == 'faq' or _h == 'return-policy' or _h == 'about-us') or request.page_type == 'page' and _h contains 'shipping-policy' %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  document.body.classList.add('tlv-support');
+  // Hero cleanup — transparent + grey stroke for all support pages
+  document.querySelectorAll('.hero,.wrap .hero,.about-hero').forEach(function(el){
+    el.style.setProperty('background','transparent','important');
+    el.style.setProperty('background-image','none','important');
+    el.style.setProperty('border','none','important');
+    el.style.setProperty('border-radius','0','important');
+    el.style.setProperty('overflow','hidden','important');
+  });
+  // Strip gradient inline styles (rainbow dividers injected by Shopify AI editor)
+  document.querySelectorAll('[style]').forEach(function(el){
+    if(el.id === 'tlv-diag') return;
+    var raw=el.getAttribute('style')||'';
+    if(raw.indexOf('gradient')!==-1){
+      el.style.removeProperty('background');
+      el.style.removeProperty('background-image');
+    }
+  });
+  // White-square scan — find any remaining white containers and card them
+  var skipTags='script style img svg br hr input select textarea button a span strong em b i p h1 h2 h3 h4 h5 h6 li ul ol label th td tr'.split(' ');
+  document.querySelectorAll('#MainContent *').forEach(function(el){
+    if(skipTags.indexOf(el.tagName.toLowerCase())>-1)return;
+    if(el.classList.contains('toylvia-back-wrapper')||el.classList.contains('back-btn')||el.classList.contains('hero'))return;
+    var r=el.getBoundingClientRect();
+    if(r.width<100||r.height<40||r.height>window.innerHeight*0.7)return;
+    if(window.getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)'){
+      el.style.setProperty('background','transparent','important');
+      el.style.setProperty('border','1px solid #e4e4e7','important');
+      el.style.setProperty('border-radius','0.75rem','important');
+    }
+  });
+  // Inject shared support-page styles via body.tlv-support
+  var s=document.createElement('style');
+  s.textContent=[
+    '.hero::before,.about-hero::before,.tlv-hero::before{content:none!important;background:none!important;}',
+    'body.tlv-support::before{content:none!important;opacity:0!important;background:none!important;}',
+    '.hero p::after,.hero.reveal.visible p::after{background:transparent!important;opacity:0!important;}',
+    'body.tlv-support,body.tlv-support .toylvia-main,body.tlv-support #MainContent,body.tlv-support .wrap{background:#fff!important;}',
+    'body.tlv-support{color:#1e293b!important;}',
+    'body.tlv-support #MainContent h1,body.tlv-support #MainContent h2,body.tlv-support #MainContent h3,body.tlv-support #MainContent h4,body.tlv-support #MainContent h5,body.tlv-support #MainContent p,body.tlv-support #MainContent li,body.tlv-support #MainContent span,body.tlv-support #MainContent div,body.tlv-support #MainContent a,body.tlv-support #MainContent label,body.tlv-support #MainContent input,body.tlv-support #MainContent textarea,body.tlv-support #MainContent select,body.tlv-support #MainContent button,body.tlv-support #MainContent th,body.tlv-support #MainContent td{font-family:"Nunito",system-ui,sans-serif!important;}',
+    'body.tlv-support #MainContent a{color:hsl(330,100%,63%)!important;}',
+    'body.tlv-support #MainContent .hero h1{font-size:clamp(38px,5.5vw,60px)!important;font-weight:900!important;}',
+    'body.tlv-support #MainContent .hero{text-align:center!important;}',
+    'body.tlv-support #MainContent .hero p{color:#64748b!important;}',
+    'body.tlv-support hr.color-line,body.tlv-support hr.about-color-line{display:none!important;}',
+    'body.tlv-support .sections-grid{gap:16px!important;}',
+    'body.tlv-support .about-grid{gap:16px!important;}',
+    'body.tlv-support .about-tgrid{gap:16px!important;}',
+    'body.tlv-support .about-wrap>*+*{margin-top:16px!important;}',
+    'body.tlv-support .wrap>.sections-grid,body.tlv-support .wrap>.support{margin-top:16px!important;}',
+    'body.tlv-support .info-card+.info-card{margin-top:16px!important;}'
+  ].join('');
+  document.head.appendChild(s);
+});
+</script>
+{% endif %}
+
+<script>
+window.addEventListener('pageshow', function(e) {
+  if (e.persisted) { document.body.style.overflow = ''; }
+});
+
+// Raise back button closer to header
+(function() {
+  function raiseBackBtns() {
+    document.querySelectorAll('.back-btn').forEach(function(btn) {
+      btn.style.setProperty('margin-top', '4px', 'important');
+      btn.style.setProperty('margin-bottom', '4px', 'important');
+      var section = btn.closest('.shopify-section, .product-main, section');
+      if (section) section.style.setProperty('padding-top', '8px', 'important');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', raiseBackBtns);
+  } else {
+    raiseBackBtns();
+  }
+})();
+</script>
+
+{% section 'auth-drawer' %}
+
+{% if customer %}
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>#credential_picker_container,#credential_picker_iframe{display:none!important}</style>
+<script>
+(function(){
+  var EMAIL = {{ customer.email | json }};
+  var KEY = 'tv_gp_' + EMAIL;
+  var CLIENT_ID = '1055650854153-1cvkugkfo1boj3btgl1ptl00ip7olt5p.apps.googleusercontent.com';
+
+  function parseJwt(t) {
+    try { return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); }
+    catch(e) { return null; }
+  }
+
+  function applyAvatar(url) {
+    if (!url) return;
+    // Header icon (desktop only)
+    if (window.innerWidth >= 768) {
+      var btn = document.querySelector('[data-account-btn]');
+      if (btn) btn.innerHTML = '<img src="'+url+'" alt="Profile" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #ff42a1;display:block;">';
+    }
+    // Drawer avatar (all screen sizes)
+    var drawerAvatar = document.querySelector('.tv-account-avatar');
+    if (drawerAvatar) drawerAvatar.innerHTML = '<img src="'+url+'" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">';
+  }
+
+  var stored = localStorage.getItem(KEY);
+  if (stored) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function(){ applyAvatar(stored); });
+    } else {
+      applyAvatar(stored);
+    }
+  }
+
+  function initGSI() {
+    if (!window.google || !window.google.accounts) return;
+    google.accounts.id.initialize({
+      client_id: CLIENT_ID,
+      callback: function(res) {
+        var p = parseJwt(res.credential);
+        if (p && p.picture) {
+          localStorage.setItem(KEY, p.picture);
+          applyAvatar(p.picture);
+        }
+        google.accounts.id.cancel();
+      },
+      auto_select: true,
+      cancel_on_tap_outside: true
+    });
+    // Only prompt if we don't have the picture yet
+    if (!stored) google.accounts.id.prompt();
+  }
+
+  var s = document.querySelector('script[src*="accounts.google.com/gsi"]');
+  if (s) s.addEventListener('load', initGSI);
+  window.addEventListener('load', function(){ if(window.google) initGSI(); });
+
+  // Re-apply drawer avatar every time the drawer is opened
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-toylvia-auth-open]')) {
+      var pic = localStorage.getItem(KEY);
+      if (pic) {
+        setTimeout(function() {
+          var drawerAvatar = document.querySelector('.tv-account-avatar');
+          if (drawerAvatar) drawerAvatar.innerHTML = '<img src="'+pic+'" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:block;">';
+        }, 50);
+      }
+    }
+  });
+})();
+</script>
+{% else %}
+<script>
+try {
+  Object.keys(localStorage).forEach(function(k){
+    if(k.indexOf('tv_gp_') === 0) localStorage.removeItem(k);
+  });
+} catch(e){}
+</script>
+{% endif %}
+
+<script>
+(function() {
+  function fixDesc() {
+    ['pdc-desc','product-desc-wrap'].forEach(function(id) {
+      var c = document.getElementById(id);
+      if (!c) return;
+      var els = c.getElementsByTagName('*');
+      for (var i = 0; i < els.length; i++) els[i].removeAttribute('style');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', fixDesc);
+  } else { fixDesc(); }
+})();
+</script>
+
+{% comment %}{% render 'toy-peeks' %}{% endcomment %}
+
+<script>
+(function(){
+  function cleanTitle(t){
+    return t
+      .replace(/Toy\s*[Ii]via|TOYIVIA|toyivia/g,'')
+      .replace(/([a-zA-Z])(\d)/g,'$1 $2')
+      .replace(/(\d)([A-Z])/g,'$1 $2')
+      .replace(/\s*\d+\s*pcs\b/gi,'')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  document.querySelectorAll('.product-card__title, .product-main__title').forEach(function(el){
+    el.textContent = cleanTitle(el.textContent);
+  });
+  function centerTitles() {
+    if (window.innerWidth > 767) return;
+    document.querySelectorAll('.product-card__title').forEach(function(el){
+      el.style.setProperty('width', '100%', 'important');
+      el.style.setProperty('text-align', 'left', 'important');
+      el.style.setProperty('font-size', '1.1rem', 'important');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', centerTitles);
+  } else { centerTitles(); }
+})();
+</script>
+
+<script>
+/* mobile/tablet card aspect ratio — handled by CSS @media (max-width:1024px) */
+</script>
+
+<script>
+(function() {
+  if (window.innerWidth > 767) return;
+
+  var THRESHOLD = 120;
+  var COOLDOWN = 2000;
+  var lastRefresh = parseInt(sessionStorage.getItem('_ptr_last') || '0');
+  var startY = 0, pulling = false, startedAtTop = false, released = false, vibrated = false;
+
+  var styleEl = document.createElement('style');
+  styleEl.textContent = '@keyframes ptr-spin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(styleEl);
+
+  /* dot lives on <html> so body transform does not move it */
+  var dot = document.createElement('div');
+  dot.style.cssText = 'position:fixed;top:14px;left:50%;margin-left:-9px;width:18px;height:18px;border:2.5px solid rgba(255,66,161,0.2);border-top-color:#ff42a1;border-radius:50%;animation:ptr-spin 0.65s linear infinite;opacity:0;transition:opacity 0.2s;z-index:99999;pointer-events:none;';
+  document.documentElement.appendChild(dot);
+
+  function setBodyY(y, animate) {
+    document.body.style.transition = animate ? 'transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94)' : 'none';
+    document.body.style.transform = y ? 'translateY(' + y + 'px)' : '';
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    if (released) return;
+    startedAtTop = window.scrollY <= 2;
+    startY = e.touches[0].clientY;
+    pulling = startedAtTop;
+    vibrated = false;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!pulling || released) return;
+    var delta = e.touches[0].clientY - startY;
+    if (delta <= 0) return;
+    setBodyY(Math.min(delta * 0.42, 80), false);
+    dot.style.opacity = delta > 25 ? '1' : '0';
+    if (delta >= THRESHOLD && !vibrated) {
+      vibrated = true;
+      try { window.navigator.vibrate(150); } catch(e) {}
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!pulling || released) return;
+    pulling = false;
+    var delta = e.changedTouches[0].clientY - startY;
+    if (startedAtTop && delta >= THRESHOLD) {
+      var now = Date.now();
+      if (now - lastRefresh < COOLDOWN) {
+        setBodyY(0, true);
+        dot.style.opacity = '0';
+        return;
+      }
+      released = true;
+      sessionStorage.setItem('_ptr_last', String(now));
+      setBodyY(50, true);
+      dot.style.opacity = '1';
+      setTimeout(function() {
+        setBodyY(0, true);
+        dot.style.opacity = '0';
+        setTimeout(function() { location.reload(); }, 200);
+      }, 600);
+    } else {
+      setBodyY(0, true);
+      dot.style.opacity = '0';
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<style>
+.about-wrap{max-width:1284px;margin:0 auto;padding:0 clamp(20px,4vw,48px);position:relative;z-index:1}
+.about-reveal{opacity:0;transform:translateY(32px);transition:opacity 0.8s cubic-bezier(0.25,0.46,0.45,0.94),transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94)}
+.about-reveal.about-visible{opacity:1;transform:translateY(0)}
+.about-reveal-delay-1{transition-delay:0.1s}
+.about-reveal-delay-2{transition-delay:0.2s}
+.about-reveal-delay-3{transition-delay:0.25s}
+.about-reveal-delay-4{transition-delay:0.3s}
+.about-reveal-delay-5{transition-delay:0.35s}
+.about-hero{padding:24px 0 56px;text-align:center;position:relative;overflow:hidden}
+.about-hero .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:999px;background:hsla(330,100%,63%,.08);color:hsl(330,100%,63%);font-size:13px;font-weight:800;letter-spacing:.2em;margin-bottom:24px}
+.about-hero h1{font-size:clamp(36px,5.5vw,56px);font-weight:900;letter-spacing:-.02em;margin-bottom:20px;text-align:center !important}
+.about-hero h1 .pink{color:hsl(330,100%,63%)}
+.about-hero p{text-transform:none;color:#64748b;font-size:clamp(16px,1.8vw,19px);max-width:640px;margin:0 auto;line-height:1.85}
+.about-color-line{height:3px;border:none;border-radius:2px;background:linear-gradient(90deg,hsl(330,100%,63%),hsl(187,85%,53%),hsl(48,100%,62%));max-width:120px;margin:0 auto 48px;opacity:0.5}
+.about-mission{background:#ffffff;padding:44px;border-radius:0.75rem;border:1px solid #e4e4e7;text-align:center;margin-bottom:48px}
+.about-mission h2{font-size:24px;font-weight:900;margin-bottom:14px;letter-spacing:.02em;color:hsl(330,100%,63%)}
+.about-mission p{text-transform:none;color:#64748b;font-size:17px;max-width:680px;margin:0 auto;line-height:1.85}
+.about-grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:48px}
+.about-card{background:#ffffff;border:1px solid #e4e4e7;border-radius:0.75rem;padding:36px;transition:box-shadow 0.4s ease,border-color 0.4s ease,transform 0.4s ease}
+.about-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.05);border-color:hsla(330,100%,63%,.2);transform:translateY(-3px)}
+.about-card .icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:22px}
+.about-card h3{font-size:18px;font-weight:800;margin-bottom:12px;letter-spacing:.03em;color:hsl(330,100%,63%)}
+.about-card p,.about-card li{text-transform:none;color:#64748b;font-size:15px;line-height:1.8}
+.about-card ul{list-style:none;padding:0;margin:10px 0 0}
+.about-card ul li{padding:5px 0 5px 20px;position:relative}
+.about-card ul li::before{content:'';position:absolute;left:0;top:14px;width:7px;height:7px;border-radius:50%}
+.about-card .highlight{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.06em;margin-top:12px}
+.icon-pink{background:hsla(330,100%,63%,.08);color:hsl(330,100%,63%)}
+.icon-cyan{background:hsla(187,85%,53%,.08);color:hsl(187,85%,53%)}
+.icon-yellow{background:hsla(48,100%,62%,.12);color:#b8860b}
+.icon-green{background:hsla(150,60%,45%,.08);color:hsl(150,60%,35%)}
+.icon-purple{background:hsla(270,70%,60%,.08);color:hsl(270,70%,50%)}
+.icon-blue{background:hsla(210,80%,55%,.08);color:hsl(210,80%,45%)}
+.dot-pink::before{background:hsl(330,100%,63%)}
+.dot-cyan::before{background:hsl(187,85%,53%)}
+.dot-green::before{background:hsl(150,60%,40%)}
+.hl-pink{background:hsla(330,100%,63%,.06);color:hsl(330,100%,63%)}
+.hl-cyan{background:hsla(187,85%,53%,.06);color:hsl(187,85%,53%)}
+.hl-green{background:hsla(150,60%,45%,.06);color:hsl(150,60%,35%)}
+.about-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:36px;margin:0 0 48px;padding:44px 24px;border-radius:0.75rem;border:1px solid #e4e4e7;background:#ffffff;position:relative;overflow:hidden}
+.about-stats::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,hsl(330,100%,63%),hsl(187,85%,53%),hsl(48,100%,62%))}
+.about-stat{text-align:center;min-width:170px}
+.about-stat .num{font-size:clamp(32px,4.5vw,44px);font-weight:900;background:linear-gradient(135deg,hsl(330,100%,63%) 30%,hsl(187,85%,53%));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.about-stat .lbl{font-size:13px;font-weight:700;color:#64748b;letter-spacing:.1em;margin-top:6px}
+.about-testimonials{margin-bottom:48px}
+.about-testimonials h2{font-size:24px;font-weight:900;text-align:center;margin-bottom:24px;color:hsl(330,100%,63%)}
+.about-tgrid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.about-tcard{background:#ffffff;border:1px solid #e4e4e7;border-radius:0.75rem;padding:28px 32px;transition:border-color 0.4s ease,box-shadow 0.4s ease,transform 0.4s ease}
+.about-tcard:hover{border-color:hsla(330,100%,63%,.2);box-shadow:0 4px 16px rgba(0,0,0,.04);transform:translateY(-2px)}
+.about-tcard .stars{color:#ff42a1;font-size:18px;margin-bottom:10px;letter-spacing:2px}
+.about-tcard blockquote{text-transform:none;font-size:15px;color:#64748b;line-height:1.8;font-style:italic;margin-bottom:12px}
+.about-tcard .author{font-size:13px;font-weight:700;color:#1e293b}
+.about-promise{text-align:center;padding:52px 24px;border-radius:0.75rem;border:1px solid #e4e4e7;background:#ffffff;margin-bottom:48px}
+.about-promise h2{font-size:24px;font-weight:900;margin-bottom:14px;color:hsl(330,100%,63%)}
+.about-promise p{text-transform:none;color:#64748b;font-size:17px;max-width:600px;margin:0 auto;line-height:1.85}
+.about-promise .tagline{font-size:19px;font-weight:800;color:#1e293b;text-transform:uppercase;margin-top:24px;letter-spacing:.04em}
+.about-promise .tagline .pink{color:hsl(330,100%,63%)}
+.about-contact{text-align:center;padding:44px 24px;border-radius:0.75rem;background:#ffffff;border:1px solid #e4e4e7;margin-bottom:64px}
+.about-contact h3{font-size:20px;font-weight:800;margin-bottom:10px;color:hsl(330,100%,63%)}
+.about-contact p{text-transform:none;color:#64748b;font-size:16px;max-width:480px;margin:0 auto;line-height:1.8}
+.about-contact a{color:hsl(330,100%,63%);font-weight:700}
+.about-wrap svg.ic{width:24px;height:24px;stroke-width:1.75;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+</style>
+
+<div class="about-wrap">
+  <section class="about-hero about-reveal">
+    <div class="badge">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
+      ABOUT TOYLVIA
+    </div>
+    <h1>Why <span class="pink">Toylvia</span> Exists</h1>
+    <p>At Toylvia, we believe play is more than entertainment. It&#39;s how children learn, imagine, and grow. Our mission is to help families create joyful, meaningful play experiences that are safe, inspiring, and built to last.</p>
+  </section>
+
+  <hr class="about-color-line about-reveal">
+
+  <div class="about-mission about-reveal">
+    <h2>Our Mission</h2>
+    <p>In a world dominated by screens and disposable toys, we focus on play that sparks curiosity, creativity, and genuine connection between families. Every product we offer is selected with intention, care, and a deep respect for childhood.</p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-card about-reveal about-reveal-delay-1">
+      <div class="icon icon-pink">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Safety Is Non-Negotiable</h3>
+      <p>Your child&#39;s safety is our top priority. We carefully select products made exclusively from child-safe materials:</p>
+      <ul>
+        <li class="dot-pink"><strong>Non-toxic ABS plastic</strong> - BPA-free, phthalate-free, durable and impact-resistant</li>
+        <li class="dot-pink"><strong>Natural &amp; engineered wood</strong> - smooth-finished with non-toxic paints and coatings</li>
+        <li class="dot-pink"><strong>Soft fabrics &amp; plush</strong> - hypoallergenic materials safe for everyday play</li>
+      </ul>
+      <p style="margin-top:14px">All products are sourced from vetted manufacturing partners and comply with international safety standards:</p>
+      <ul>
+        <li class="dot-cyan"><strong>ASTM F963 / CPSIA</strong> - U.S. consumer product safety standards</li>
+        <li class="dot-cyan"><strong>CE / EN71</strong> - European toy safety certification</li>
+        <li class="dot-cyan"><strong>CPC</strong> - Children&#39;s Product Certificate where required</li>
+      </ul>
+      <span class="highlight hl-pink">&#9888; CHOKING HAZARD - Small parts. Not for children under 3 years (where applicable).</span>
+    </div>
+
+    <div class="about-card about-reveal about-reveal-delay-2">
+      <div class="icon icon-purple">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <h3>Quality You Can Trust</h3>
+      <p>Every product undergoes a quality review before it reaches our catalog. We inspect materials, craftsmanship, and age-appropriateness so you don&#39;t have to second-guess your purchase.</p>
+      <ul>
+        <li class="dot-green"><strong>Pre-shipment inspection</strong> - each order is checked before packing</li>
+        <li class="dot-green"><strong>Age-appropriate labeling</strong> - clear age recommendations on every product page</li>
+        <li class="dot-green"><strong>Durability tested</strong> - built to withstand real play, not just shelf display</li>
+      </ul>
+    </div>
+
+    <div class="about-card about-reveal about-reveal-delay-1">
+      <div class="icon icon-blue">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M20 10H4M20 10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2M20 10l-3-7H7L4 10"/></svg>
+      </div>
+      <h3>Play With Purpose</h3>
+      <p>From brain-boosting puzzles and STEM building sets to comforting plush companions and creative collectibles, we curate products that encourage critical thinking, imaginative exploration, and screen-free fun.</p>
+    </div>
+
+    <div class="about-card about-reveal about-reveal-delay-2">
+      <div class="icon icon-yellow">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </div>
+      <h3>Thoughtful Curation</h3>
+      <p>Every product in our catalog is selected as though it were a gift for our own family. No clutter, no gimmicks - only items we genuinely believe in and would confidently recommend to any parent.</p>
+    </div>
+
+    <div class="about-card about-reveal about-reveal-delay-3">
+      <div class="icon icon-green">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <h3>Reliable Delivery &amp; Easy Returns</h3>
+      <p>Free shipping on all U.S. orders. Transparent tracking on every package. And if something isn&#39;t right, our hassle-free return policy has you covered - no questions asked within 30 days.</p>
+      <span class="highlight hl-cyan">&#128230; Not happy? Full refund. No questions asked.</span>
+    </div>
+
+    <div class="about-card about-reveal about-reveal-delay-4">
+      <div class="icon icon-blue">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <h3>Real People, Real Support</h3>
+      <p>Our U.S.-based customer support team responds within 24 hours - by real humans, not bots. Whether you need help choosing the right toy or resolving an issue, we&#39;re here for you every step of the way.</p>
+    </div>
+  </div>
+
+  <div class="about-stats about-reveal">
+    <div class="about-stat">
+      <div class="num">10,000+</div>
+      <div class="lbl">Orders Shipped</div>
+    </div>
+    <div class="about-stat">
+      <div class="num">50+</div>
+      <div class="lbl">Countries Reached</div>
+    </div>
+    <div class="about-stat">
+      <div class="num">4.8&#9733;</div>
+      <div class="lbl">Customer Rating</div>
+    </div>
+    <div class="about-stat">
+      <div class="num">24hr</div>
+      <div class="lbl">Support Response</div>
+    </div>
+  </div>
+
+  <div class="about-testimonials">
+    <h2 class="about-reveal">What Parents Are Saying</h2>
+    <div class="about-tgrid">
+      <div class="about-tcard about-reveal about-reveal-delay-1">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>&#34;My daughter absolutely loves the puzzle set. Excellent quality, arrived fast, and packaged beautifully. Will definitely order again!&#34;</blockquote>
+        <div class="author">- Sarah M., Texas</div>
+      </div>
+      <div class="about-tcard about-reveal about-reveal-delay-2">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>&#34;Finally a toy store that cares about safety. The materials feel premium and my son plays with his building set every single day.&#34;</blockquote>
+        <div class="author">- James R., California</div>
+      </div>
+      <div class="about-tcard about-reveal about-reveal-delay-3">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <blockquote>&#34;Customer service was incredible - they helped me pick the perfect birthday gift and it arrived two days early. Highly recommend!&#34;</blockquote>
+        <div class="author">- Emily T., New York</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-promise about-reveal">
+    <h2>Our Promise to You</h2>
+    <p>We are committed to honesty, transparency, and putting families first. If something isn&#39;t right with your order, we&#39;ll make it right - quickly and fairly. That&#39;s not a policy; it&#39;s a principle we live by every day.</p>
+    <div class="tagline"><span class="pink">Toylvia</span> - Where Small Joys Create Big Smiles.</div>
+  </div>
+
+  <div class="about-contact about-reveal">
+    <h3>Get in Touch</h3>
+    <p>Questions, feedback, or special requests? Our team is always happy to help. Reach us anytime at <a href="mailto:toylvia.store@gmail.com">toylvia.store@gmail.com/a> - we typically respond within 24 hours.</p>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('[style]').forEach(function(el){
+  var raw = el.getAttribute('style') || '';
+  if(raw.indexOf('gradient') !== -1){
+    el.style.removeProperty('background');
+    el.style.removeProperty('background-image');
+    el.style.removeProperty('border-radius');
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('about-visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.about-reveal').forEach(el => obs.observe(el));
+});
+</script>

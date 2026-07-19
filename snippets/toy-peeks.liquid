@@ -1,0 +1,152 @@
+<style>
+.toy-peek {
+  position: fixed;
+  bottom: -110px;
+  width: 90px;
+  height: 110px;
+  z-index: 9990;
+  cursor: pointer;
+  transition: bottom 0.55s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+  user-select: none;
+}
+.toy-peek.peek-left  { left: 24px; }
+.toy-peek.peek-right { right: 24px; }
+.toy-peek.peek-left  .toy-peek__img { border-radius: 50% 50% 0 0; transform-origin: bottom center; }
+.toy-peek.peek-right .toy-peek__img { border-radius: 50% 50% 0 0; transform-origin: bottom center; }
+.toy-peek__img {
+  width: 90px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.18), 0 0 0 3px #ff42a1;
+  display: block;
+}
+.toy-peek__label {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: #ff42a1;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.toy-peek.is-peeking {
+  bottom: -45px;
+  pointer-events: all;
+}
+.toy-peek.is-peeking .toy-peek__label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+@keyframes toy-bob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+.toy-peek.is-bobbing { animation: toy-bob 1.2s ease-in-out 3; }
+@media (max-width: 480px) {
+  .toy-peek { width: 70px; height: 88px; }
+  .toy-peek__img { width: 70px; height: 88px; }
+  .toy-peek.peek-left  { left: 10px; }
+  .toy-peek.peek-right { right: 10px; }
+  .toy-peek.is-peeking { bottom: -36px; }
+}
+</style>
+
+<div class="toy-peek peek-left"  id="toy-peek-l">
+  <span class="toy-peek__label" id="toy-peek-l-label"></span>
+  <img class="toy-peek__img" id="toy-peek-l-img" src="" alt="">
+</div>
+<div class="toy-peek peek-right" id="toy-peek-r">
+  <span class="toy-peek__label" id="toy-peek-r-label"></span>
+  <img class="toy-peek__img" id="toy-peek-r-img" src="" alt="">
+</div>
+
+<script>
+(function() {
+  var PEEK_IN    = 1800;   // ms after showing to start bob
+  var BOB_DUR    = 3800;   // ms of bobbing (3 cycles × 1.2s + buffer)
+  var PEEK_OUT   = 1200;   // ms after bob ends to hide
+  var CYCLE      = 13000;  // ms between peek cycles
+  var products   = [];
+  var lastIdxL   = -1, lastIdxR = -1;
+
+  var peekL = document.getElementById('toy-peek-l');
+  var peekR = document.getElementById('toy-peek-r');
+  var imgL  = document.getElementById('toy-peek-l-img');
+  var imgR  = document.getElementById('toy-peek-r-img');
+  var lblL  = document.getElementById('toy-peek-l-label');
+  var lblR  = document.getElementById('toy-peek-r-label');
+
+  function pick(exclude1, exclude2) {
+    if (!products.length) return null;
+    var pool = products.filter(function(p, i) { return i !== exclude1 && i !== exclude2; });
+    if (!pool.length) pool = products;
+    var p = pool[Math.floor(Math.random() * pool.length)];
+    return { p: p, idx: products.indexOf(p) };
+  }
+
+  function runPeek(el, img, lbl, pickResult) {
+    if (!pickResult) return;
+    var p = pickResult.p;
+    var imgSrc = p.images && p.images[0] ? p.images[0].src : '';
+    if (!imgSrc) return;
+    imgSrc = imgSrc.replace(/(\.[^.]+)$/, '_160x160$1');
+    img.src  = imgSrc;
+    img.alt  = p.title;
+    lbl.textContent = p.title.length > 18 ? p.title.slice(0,16) + '…' : p.title;
+    el.onclick = function() { window.location.href = '/products/' + p.handle; };
+
+    // slide in
+    el.classList.add('is-peeking');
+
+    // bob
+    setTimeout(function() {
+      el.classList.add('is-bobbing');
+    }, PEEK_IN);
+
+    // slide out
+    setTimeout(function() {
+      el.classList.remove('is-peeking', 'is-bobbing');
+    }, PEEK_IN + BOB_DUR + PEEK_OUT);
+  }
+
+  function cycle() {
+    var rL = pick(-1, lastIdxR);
+    var rR = pick(rL ? rL.idx : -1, lastIdxL);
+    if (rL) lastIdxL = rL.idx;
+    if (rR) lastIdxR = rR.idx;
+
+    // stagger left and right by 1.8s
+    runPeek(peekL, imgL, lblL, rL);
+    setTimeout(function() { runPeek(peekR, imgR, lblR, rR); }, 1800);
+  }
+
+  function init() {
+    fetch('/collections/all/products.json?limit=30')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        products = (data.products || []).filter(function(p) { return p.images && p.images.length > 0; });
+        if (products.length < 2) return;
+        // first peek after 5s
+        setTimeout(cycle, 5000);
+        setInterval(cycle, CYCLE);
+      })
+      .catch(function() {});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

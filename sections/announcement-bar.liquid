@@ -1,0 +1,17 @@
+<div class="announcement-bar">
+  <div class="announcement-bar__track">
+    {% for i in (1..2) %}
+      <span>FREE SHIPPING on every order!</span>
+      <span>Use code TOYLVIA10 for 10% off your first order</span>
+      <span>New arrivals every Friday!</span>
+      <span>Free returns within 30 days</span>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "presets": [{ "name": "Announcement Bar" }]
+}
+{% endschema %}

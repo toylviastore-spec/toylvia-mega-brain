@@ -1,0 +1,61 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "favicon": "shopify://shop_images/toylvia-favicon-32.png",
+    "sections": {
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {}
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "logo": "shopify://shop_images/watermark.png"
+        }
+      },
+      "newsletter": {
+        "type": "newsletter",
+        "settings": {}
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {}
+      },
+      "chat-widget": {
+        "type": "chat-widget",
+        "settings": {}
+      }
+    },
+    "content_for_index": []
+  },
+  "presets": {
+    "Default": {}
+  },
+  "platform_customizations": {
+    "custom_css": [
+      "h2 {font-size: 32px;}",
+      "@media screen and (max-width: 767px) {.product-variants__group {display: flex; flex-direction: column; align-items: center; } .product-variants__options {display: flex; justify-content: center; } .product-quantity {justify-content: center; } .collection-back-wrapper ~ .product-grid {grid-template-columns: 1fr !important; } .collection-back-wrapper ~ .product-grid .product-card__image {aspect-ratio: 1 !important; }}",
+      ".section-title {text-align: center !important; width: 100% !important; display: block !important; white-space: nowrap !important;}",
+      "div:has(> .section-title) {width: 100% !important;}",
+      ".section-title__line {margin: 0 auto !important;}",
+      ".newsletter__social-link {width: 68px !important; height: 68px !important; padding: 16px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important;}",
+      ".newsletter__social-link svg {width: 36px !important; height: 36px !important; flex-shrink: 0 !important;}",
+      "section.category-arc {padding-top: 80px !important;}",
+      ".trust-badges__inner {justify-content: space-between !important; width: 100% !important; padding: 10px 0 !important;}",
+      ".trust-badge {flex: 1 1 0 !important; justify-content: center !important;}",
+      "[aria-label=\"Instagram\"] {color: #e1306c !important;}",
+      "[aria-label=\"X\"] {color: #000 !important;}",
+      "[aria-label=\"Facebook\"] {color: #1877f2 !important;}",
+      "[aria-label=\"YouTube\"] {color: #f00 !important;}",
+      "/* ALL PRODUCTS + SEE ALL: neumorphic pressed on hover */.all-products-btn {color: #1e293b !important; transition: box-shadow 0.35s ease, transform 0.35s ease, color 0.35s ease !important; }"
+    ]
+  }
+}

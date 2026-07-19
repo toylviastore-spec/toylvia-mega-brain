@@ -1,0 +1,173 @@
+<style>
+  /* Reset ALL neumorphic overrides inside cart drawer (same pattern as auth-drawer) */
+  #tvCartDrawer button,
+  #tvCartDrawer a {
+    background: revert !important;
+    box-shadow: none !important;
+    border-radius: revert !important;
+    color: revert !important;
+    font-weight: revert !important;
+    letter-spacing: revert !important;
+    border: revert !important;
+    transform: none !important;
+    text-shadow: none !important;
+  }
+  #tvCartDrawer button:hover,
+  #tvCartDrawer a:hover { box-shadow: none !important; transform: none !important; }
+
+  /* Bundle upsell button — restore pink styling after the reset above */
+  #tvCartDrawer .cart-bundle__add { background:#ff42a1 !important; color:#fff !important; border:none !important; border-radius:999px !important; font-weight:800 !important; box-shadow:0 3px 10px rgba(255,66,161,0.3) !important; }
+  #tvCartDrawer .cart-bundle__add:hover { opacity:0.88 !important; background:#ff42a1 !important; color:#fff !important; }
+
+  /* Stepper buttons — restore pink color after global reset */
+  #tvCartDrawer .cart-qty-btn { color:#ff42a1 !important; background:none !important; border:none !important; box-shadow:none !important; cursor:pointer !important; }
+
+  #tvCartDrawer { display:flex; flex-direction:column; }
+
+  #tvCartDrawer .cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1.5px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+  #tvCartDrawer .cart-drawer__header h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #111;
+    margin: 0;
+  }
+  #tvCartDrawer .cart-drawer__header button {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 18px !important;
+    color: #aaa !important;
+    cursor: pointer !important;
+    padding: 4px 8px !important;
+    border-radius: 999px !important;
+    line-height: 1 !important;
+  }
+  #tvCartDrawer .cart-drawer__header button:hover { color: #ff42a1 !important; }
+
+  #tvCartDrawer .cart-drawer__footer {
+    padding: 1rem 1.25rem 1.4rem;
+    border-top: 1.5px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+  #tvCartDrawer .cart-drawer__total {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    justify-content: space-between;
+  }
+  #tvCartDrawer .cart-drawer__total span { color: #ff42a1; font-weight: 800; }
+
+  #tvCartDrawer .cart-drawer__view {
+    display: block !important;
+    text-align: center !important;
+    padding: 0.6rem 1rem !important;
+    border-radius: 999px !important;
+    border: 2px solid #ff42a1 !important;
+    color: #ff42a1 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    transition: background 0.15s, color 0.15s !important;
+  }
+  #tvCartDrawer .cart-drawer__view:hover {
+    background: #ff42a1 !important;
+    color: #fff !important;
+  }
+
+  #tvCartDrawer .cart-drawer__checkout {
+    display: block !important;
+    width: 100% !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 999px !important;
+    border: none !important;
+    background: #ff42a1 !important;
+    color: #fff !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    box-shadow: 0 4px 14px rgba(255,66,161,0.35) !important;
+    transition: opacity 0.15s !important;
+  }
+  #tvCartDrawer .cart-drawer__checkout:hover {
+    opacity: 0.88 !important;
+    color: #fff !important;
+  }
+
+  /* Cart bundle upsell layout */
+  #tvCartDrawer .cart-bundle { background:linear-gradient(135deg,#fff8fc,#fff0fa) !important; border:2px solid #ff42a1 !important; border-radius:14px !important; padding:11px 13px !important; margin:0 !important; }
+  #tvCartDrawer .cart-bundle__label { font-size:11px !important; font-weight:800 !important; color:#ff42a1 !important; letter-spacing:0.07em !important; text-transform:uppercase !important; margin-bottom:7px !important; display:block !important; }
+  #tvCartDrawer .cart-bundle__row { display:flex !important; align-items:center !important; gap:9px !important; }
+  #tvCartDrawer .cart-bundle__img { width:48px !important; height:48px !important; border-radius:9px !important; object-fit:cover !important; flex-shrink:0 !important; }
+  #tvCartDrawer .cart-bundle__info { flex:1 !important; min-width:0 !important; }
+  #tvCartDrawer .cart-bundle__title { font-size:12px !important; font-weight:700 !important; color:#111 !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important; display:block !important; }
+  #tvCartDrawer .cart-bundle__price { font-size:11.5px !important; color:#888 !important; margin-top:2px !important; display:block !important; }
+  #tvCartDrawer .cart-bundle__discount { font-size:11px !important; color:#16a34a !important; font-weight:700 !important; margin-top:6px !important; text-align:center !important; display:block !important; }
+  #tvCartDrawer .cart-bundle__add { padding:7px 13px !important; font-size:12px !important; flex-shrink:0 !important; }
+  #tvCartDrawer #clearCartBtn { font-size:11px !important; color:#bbb !important; background:none !important; border:none !important; cursor:pointer !important; padding:3px 7px !important; box-shadow:none !important; border-radius:999px !important; }
+  #tvCartDrawer #clearCartBtn:hover { color:#dc2626 !important; }
+  /* Shipping + total rows */
+  #tvCartDrawer .cart-drawer__subtotal { display:flex; justify-content:space-between; font-size:13px; color:#777; }
+  #tvCartDrawer .cart-drawer__shipping-row { display:flex; justify-content:space-between; font-size:13px; color:#777; }
+  #tvCartDrawer .cart-drawer__shipping-row .free { color:#16a34a; font-weight:700; }
+</style>
+
+<div class="cart-overlay" data-cart-close></div>
+
+<div class="cart-drawer" id="tvCartDrawer">
+
+  <div class="cart-drawer__header">
+    <h3>Your Cart</h3>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <button id="clearCartBtn">Clear all</button>
+      <button data-cart-close>✕</button>
+    </div>
+  </div>
+
+  <div class="cart-drawer__items" id="cartDrawerItems">
+    <!-- JS injects here -->
+  </div>
+
+  <div id="cartUpsell" style="padding:0 1.25rem 0.5rem;"></div>
+
+  {% if cart.item_count > 0 %}
+  <div id="cartFreeShipMsg" style="padding:6px 1.25rem 2px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#15803d;">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    Unlocked free shipping
+  </div>
+  {% else %}
+  <div id="cartFreeShipMsg" style="display:none;padding:6px 1.25rem 2px;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#15803d;">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    Unlocked free shipping
+  </div>
+  {% endif %}
+
+  <div class="cart-drawer__footer">
+    <div class="cart-drawer__subtotal">
+      <span>Subtotal</span><span id="cartSubtotalAmt">$0</span>
+    </div>
+    <div class="cart-drawer__shipping-row">
+      <span>Shipping</span><span id="cartShippingAmt" class="free">FREE</span>
+    </div>
+    <div class="cart-drawer__total">
+      Total: <span id="cartDrawerTotal">$0</span>
+    </div>
+
+    <a href="/cart" class="cart-drawer__view">View Cart</a>
+    <a id="cartCheckoutBtn" href="/checkout" class="cart-drawer__checkout" style="display:block;text-align:center;text-decoration:none;">Checkout</a>
+  </div>
+
+</div>

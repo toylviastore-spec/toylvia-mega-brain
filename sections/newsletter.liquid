@@ -1,0 +1,30 @@
+<style>
+.nl-socials{display:flex !important;gap:16px !important;justify-content:center !important;align-items:center !important;margin:1.4rem 0 1.8rem !important;flex-wrap:nowrap !important;}
+.nl-social-btn{display:inline-flex !important;align-items:center !important;justify-content:center !important;width:48px !important;height:48px !important;min-width:48px !important;min-height:48px !important;border-radius:50% !important;border:1.5px solid rgba(255,66,161,0.4) !important;background:transparent !important;color:#ff42a1 !important;text-decoration:none !important;flex-shrink:0 !important;box-shadow:none !important;padding:0 !important;outline:none !important;}
+.nl-social-btn:hover{background:rgba(255,66,161,0.12) !important;border-color:#ff42a1 !important;}
+.nl-social-btn svg{width:22px !important;height:22px !important;fill:none !important;stroke:#ff42a1 !important;stroke-width:2 !important;display:block !important;flex-shrink:0 !important;}
+.nl-social-btn svg *{stroke:#ff42a1 !important;fill:none !important;}
+</style>
+<section class="newsletter scroll-reveal">
+  <h2 class="newsletter__title">Join the Toylvia Club</h2>
+  <p class="newsletter__subtitle">Get 15% off your first order, exclusive early access to new toys, and fun weekly activities!</p>
+  <div class="nl-socials">
+    <a href="https://www.instagram.com/toylvia/" class="nl-social-btn" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
+    <a href="https://x.com/toylvia" class="nl-social-btn" aria-label="X"><svg viewBox="0 0 24 24"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
+    <a href="https://www.facebook.com/people/Toylvia/61582241470626/" class="nl-social-btn" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+    <a href="https://www.youtube.com/@Toylvia" class="nl-social-btn" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a>
+  </div>
+  <form class="newsletter__form" action="/contact#contact_form" method="post">
+    <input type="hidden" name="form_type" value="customer">
+    <input type="hidden" name="contact[tags]" value="newsletter">
+    <input type="email" name="contact[email]" class="newsletter__input" placeholder="Enter your email" required>
+    <button type="submit" class="newsletter__btn">Subscribe 🎁</button>
+  </form>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

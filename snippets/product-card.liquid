@@ -1,0 +1,93 @@
+{%- assign variant = product.selected_or_first_available_variant -%}
+
+{%- assign badge_name = '' -%}
+{%- assign badge_url = '' -%}
+{%- if product.tags contains 'badge-new' -%}
+  {%- assign badge_name = 'New' -%}
+  {%- assign badge_url = '/collections/new-arrivals' -%}
+{%- elsif product.tags contains 'badge-hot' -%}
+  {%- assign badge_name = 'Hot' -%}
+  {%- assign badge_url = '/collections/hot-picks' -%}
+{%- elsif product.tags contains 'badge-sale' -%}
+  {%- assign badge_name = 'Sale' -%}
+  {%- assign badge_url = '/collections/sale' -%}
+{%- elsif product.tags contains 'badge-bestseller' -%}
+  {%- assign badge_name = 'Best-Seller' -%}
+  {%- assign badge_url = '/collections/best-sellers' -%}
+{%- elsif product.tags contains 'badge-trending' -%}
+  {%- assign badge_name = 'Trending' -%}
+  {%- assign badge_url = '/collections/trending' -%}
+{%- elsif product.tags contains 'badge-award' -%}
+  {%- assign badge_name = 'Award' -%}
+  {%- assign badge_url = '/collections/award-winners' -%}
+{%- elsif product.tags contains 'badge-toppick' -%}
+  {%- assign badge_name = 'Top Pick' -%}
+  {%- assign badge_url = '/collections/top-picks' -%}
+{%- endif -%}
+
+<div class="product-card product-card--{{ color }}" style="background:#fff;">
+
+  <div class="product-card__image-wrap product-card__image--{{ color }}"
+       style="position:relative;display:block;width:100%;overflow:hidden;flex-shrink:0;aspect-ratio:1/1;">
+    {%- if product.featured_image -%}
+      <img
+        src="{{ product.featured_image | image_url: width: 400, format: 'webp' }}"
+        alt="{{ product.title | escape }}"
+        width="400"
+        height="400"
+        loading="eager"
+        fetchpriority="high"
+        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;">
+    {%- else -%}
+      <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;">🛍️</span>
+    {%- endif -%}
+    <a href="{{ product.url }}"
+       class="product-card__link"
+       style="position:absolute !important;inset:0 !important;display:block !important;aspect-ratio:auto !important;overflow:visible !important;z-index:2;"
+       aria-label="{{ product.title | escape }}"></a>
+    {%- if badge_name != '' -%}
+      <a href="{{ badge_url }}" class="product-card__badge" data-badge="{{ badge_name | downcase }}" style="z-index:3;">
+        {{ badge_name }}
+      </a>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__body" style="background:rgba(255,255,255,0.97);">
+    <div class="product-card__title">{{ product.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: "ToyIvia" | remove: "Toylvia" | remove: " | " | remove: "| " | remove: " |" | strip }}</div>
+
+    <div class="product-card__footer">
+      <span class="product-card__price">{{ variant.price | money }}</span>
+
+      {% if variant.available %}
+        {%- if product.has_only_default_variant -%}
+          {%- assign _sf_stock = variant.metafields.custom.stepper_max.value | plus: 0 -%}
+          {%- if _sf_stock > 0 -%}
+            {%- assign _card_stock = _sf_stock -%}
+          {%- elsif variant.inventory_quantity > 0 -%}
+            {%- assign _card_stock = variant.inventory_quantity -%}
+          {%- else -%}
+            {%- assign _card_stock = 0 -%}
+          {%- endif -%}
+          <button
+            class="product-card__cta product-card__cta--{{ color }}"
+            style="position:relative;z-index:4;"
+            data-variant="{{ variant.id }}"
+            data-stock="{{ _card_stock }}"
+            onclick="toylviaAddToCart({{ variant.id }}, this)">
+            Grab It
+          </button>
+        {%- else -%}
+          <a href="{{ product.url }}"
+            class="product-card__cta product-card__cta--{{ color }}"
+            style="position:relative;z-index:4;text-decoration:none;text-align:center;">
+            Grab It
+          </a>
+        {%- endif -%}
+      {% else %}
+        <span class="product-card__cta" style="opacity:0.5;position:relative;z-index:4;">Sold Out</span>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>

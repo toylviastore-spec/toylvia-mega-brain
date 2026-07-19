@@ -1,0 +1,71 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "clg_hero_tMfzyE": {
+      "type": "clg-hero",
+      "name": "Liquid Glass Hero",
+      "settings": {}
+    },
+    "trust-badges": {
+      "type": "trust-badges",
+      "custom_css": [
+        "{padding-bottom: 25px; padding-top: 25px;}"
+      ],
+      "settings": {}
+    },
+    "featured-1": {
+      "type": "featured-collection",
+      "custom_css": [
+        "h2 {font-size: 32px;}",
+        "@media (max-width: 767px) {.product-grid {grid-template-columns: 1fr !important; } .product-card__image {aspect-ratio: 1 !important; }}"
+      ],
+      "settings": {
+        "title": "Fresh Drops",
+        "collection": "new-arrivals",
+        "products_to_show": 8,
+        "color_theme": "pink"
+      }
+    },
+    "featured-3": {
+      "type": "featured-collection",
+      "custom_css": [
+        "h2 {font-size: 32px;}",
+        "@media (max-width: 767px) {.product-grid {grid-template-columns: 1fr !important; } .product-card__image {aspect-ratio: 1 !important; }}"
+      ],
+      "settings": {
+        "title": "Best Sellers",
+        "collection": "trending-now",
+        "products_to_show": 8,
+        "color_theme": "yellow"
+      }
+    },
+    "featured-2": {
+      "type": "featured-collection",
+      "custom_css": [
+        "h2 {font-size: 32px;}",
+        "@media (max-width: 767px) {.product-grid {grid-template-columns: 1fr !important; } .product-card__image {aspect-ratio: 1 !important; }}"
+      ],
+      "settings": {
+        "title": "Under $50",
+        "collection": "steals-under-50-shop",
+        "products_to_show": 8,
+        "color_theme": "cyan"
+      }
+    }
+  },
+  "order": [
+    "clg_hero_tMfzyE",
+    "trust-badges",
+    "featured-1",
+    "featured-3",
+    "featured-2"
+  ]
+}

@@ -1,0 +1,121 @@
+<div class="max-store blog-listing">
+  <div class="blog-article-grid">
+
+    {% for article in blog.articles %}
+      <div class="blog-card" onclick="window.location.href='{{ article.url }}';" style="cursor:pointer;">
+        <div class="blog-card__image">
+          {% if article.image %}
+            <img src="{{ article.image | image_url: width: 600, format: 'webp' }}" alt="{{ article.title | escape }}">
+          {% else %}
+            <div class="blog-card__image-placeholder"></div>
+          {% endif %}
+        </div>
+        <div class="blog-card__body">
+          <h3 class="blog-card__title">{{ article.title }}</h3>
+          <div class="blog-card__btn">READ MORE</div>
+        </div>
+      </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<style>
+.blog-listing {
+  padding: 32px 16px 50px;
+}
+@media (min-width: 768px) { .blog-listing { padding: 50px 20px 70px; } }
+@media (min-width: 1024px) { .blog-listing { padding: 60px 20px 80px; } }
+
+.blog-article-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+@media (min-width: 480px) {
+  .blog-article-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+}
+@media (min-width: 900px) {
+  .blog-article-grid { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+}
+
+.blog-card {
+  background: #fff;
+  border-radius: 1rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 16px rgba(0,0,0,.06);
+  border: 2px solid transparent;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.blog-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 32px 6px rgba(255,66,161,.28), 0 16px 32px rgba(0,0,0,.1);
+  border-color: #ff42a1;
+}
+
+.blog-card__image {
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.blog-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s ease;
+}
+.blog-card:hover .blog-card__image img {
+  transform: scale(1.04);
+}
+.blog-card__image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: hsl(var(--muted));
+}
+
+.blog-card__body {
+  padding: 1rem 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.85rem;
+  align-items: center;
+  text-align: center;
+}
+
+.blog-card__title {
+  font-size: clamp(13px, 2.5vw, 15px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #222;
+  margin: 0;
+  flex: 1;
+}
+
+.blog-card__btn {
+  display: inline-block;
+  border: 2px solid #ff42a1;
+  color: #ff42a1;
+  padding: 10px 28px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background .2s ease, color .2s ease;
+  margin-top: auto;
+}
+.blog-card:hover .blog-card__btn {
+  background: #ff42a1;
+  color: #fff;
+}
+
+@media (max-width: 479px) {
+  .blog-card__title { font-size: 14px; }
+  .blog-card__btn { width: 100%; text-align: center; padding: 10px 0; }
+}
+</style>

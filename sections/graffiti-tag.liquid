@@ -1,0 +1,219 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+
+<div id="gTag" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8888;pointer-events:none;opacity:0;width:min(820px,94vw);transition:opacity 0.7s ease;">
+
+  <!-- PHASE 1: NO FEAR -->
+  <div id="gP1" style="position:relative;transition:opacity 1.5s ease;">
+    <svg id="gSvg" viewBox="0 0 900 230" xmlns="http://www.w3.org/2000/svg" style="width:100%;filter:drop-shadow(0 6px 32px rgba(255,66,161,0.5)) drop-shadow(0 2px 8px rgba(0,0,0,0.4));">
+      <defs>
+        <clipPath id="gClip"><rect id="gSweepR" x="0" y="0" width="0" height="230"/></clipPath>
+        <clipPath id="gHaloClip"><rect id="gHaloR" x="-40" y="-25" width="0" height="280"/></clipPath>
+        <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#ff42a1"/>
+          <stop offset="48%"  stop-color="#ff42a1"/>
+          <stop offset="78%"  stop-color="#22d3ee"/>
+          <stop offset="100%" stop-color="#FFB800"/>
+        </linearGradient>
+        <filter id="gRough" x="-4%" y="-8%" width="108%" height="116%">
+          <feTurbulence type="turbulence" baseFrequency="0.035 0.045" numOctaves="3" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="gHaloFx" x="-15%" y="-25%" width="130%" height="150%">
+          <feGaussianBlur stdDeviation="9"/>
+          <feTurbulence type="turbulence" baseFrequency="0.05 0.07" numOctaves="2" seed="2" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+
+      <!-- Dark drip/shadow offset -->
+      <text x="455" y="172" text-anchor="middle" font-family="'Permanent Marker',cursive" font-size="118"
+        fill="rgba(0,0,0,0.5)" filter="url(#gRough)" clip-path="url(#gClip)">Toylvia</text>
+
+      <!-- Overspray halo -->
+      <text x="450" y="168" text-anchor="middle" font-family="'Permanent Marker',cursive" font-size="118"
+        fill="#ff42a1" opacity="0.18" filter="url(#gHaloFx)" clip-path="url(#gHaloClip)">Toylvia</text>
+
+      <!-- Main fill -->
+      <text x="450" y="168" text-anchor="middle" font-family="'Permanent Marker',cursive" font-size="118"
+        fill="url(#gGrad)" filter="url(#gRough)" clip-path="url(#gClip)">Toylvia</text>
+
+      <!-- Gloss edge -->
+      <text x="450" y="168" text-anchor="middle" font-family="'Permanent Marker',cursive" font-size="118"
+        fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" clip-path="url(#gClip)">Toylvia</text>
+
+      <!-- Spray dots injected here -->
+      <g id="gDots"></g>
+    </svg>
+  </div>
+
+  <!-- PHASE 2: calm face -->
+  <div id="gP2" style="position:absolute;inset:0;opacity:0;transition:opacity 1s ease;">
+    <svg viewBox="0 0 900 230" xmlns="http://www.w3.org/2000/svg" style="width:100%;filter:drop-shadow(0 4px 20px rgba(34,211,238,0.35));">
+      <defs>
+        <linearGradient id="gFG" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff42a1"/>
+          <stop offset="100%" stop-color="#22d3ee"/>
+        </linearGradient>
+      </defs>
+      <!-- Face -->
+      <circle id="gcFace" cx="450" cy="112" r="90" fill="none" stroke="url(#gFG)" stroke-width="5"
+        stroke-dasharray="566" stroke-dashoffset="566" stroke-linecap="round"/>
+      <!-- Eyes -->
+      <circle id="gcEyeL" cx="416" cy="93" r="9" fill="url(#gFG)" opacity="0"/>
+      <circle id="gcEyeR" cx="484" cy="93" r="9" fill="url(#gFG)" opacity="0"/>
+      <!-- Eyebrows (gentle raise, not angry) -->
+      <path id="gcBrowL" d="M406 76 Q416 71 426 74" fill="none" stroke="url(#gFG)" stroke-width="4"
+        stroke-linecap="round" stroke-dasharray="24" stroke-dashoffset="24"/>
+      <path id="gcBrowR" d="M474 74 Q484 71 494 76" fill="none" stroke="url(#gFG)" stroke-width="4"
+        stroke-linecap="round" stroke-dasharray="24" stroke-dashoffset="24"/>
+      <!-- Smile -->
+      <path id="gcSmile" d="M408 132 Q450 168 492 132" fill="none" stroke="url(#gFG)" stroke-width="5"
+        stroke-linecap="round" stroke-dasharray="104" stroke-dashoffset="104"/>
+      <!-- Cheek blush dots -->
+      <circle id="gcBl" cx="395" cy="118" r="14" fill="#ff42a1" opacity="0"/>
+      <circle id="gcBr" cx="505" cy="118" r="14" fill="#ff42a1" opacity="0"/>
+      <!-- Stars -->
+      <text id="gcS1" x="320" y="90"  font-size="26" fill="#FFB800" opacity="0">★</text>
+      <text id="gcS2" x="555" y="90"  font-size="22" fill="#ff42a1" opacity="0">★</text>
+      <text id="gcS3" x="345" y="178" font-size="18" fill="#22d3ee" opacity="0">★</text>
+      <text id="gcS4" x="530" y="178" font-size="20" fill="#FFB800" opacity="0">★</text>
+      <!-- Caption -->
+      <text id="gcTxt" x="450" y="222" text-anchor="middle"
+        font-family="'Permanent Marker',cursive" font-size="20"
+        fill="url(#gFG)" opacity="0">all good :)</text>
+    </svg>
+  </div>
+
+</div>
+
+<style>
+@keyframes gTagIn { to { opacity:1; } }
+</style>
+
+<script>
+(function(){
+  function init(){
+    var tag   = document.getElementById('gTag');
+    var p1    = document.getElementById('gP1');
+    var p2    = document.getElementById('gP2');
+    var sweepR= document.getElementById('gSweepR');
+    var haloR = document.getElementById('gHaloR');
+    var dots  = document.getElementById('gDots');
+    if(!tag||!sweepR) return;
+
+    /* ── spray particles ── */
+    var ns   = 'http://www.w3.org/2000/svg';
+    var cols = ['#ff42a1','#ff80c8','#22d3ee','#8ff0fc','#FFB800','#ffd878','#fff','#ffd0ee'];
+    var dotArr = [];
+    for(var i=0;i<340;i++){
+      var c  = document.createElementNS(ns,'circle');
+      var cx = 80 + Math.random()*740;
+      var cy = 18 + Math.random()*200;
+      var r  = 0.5 + Math.pow(Math.random(),1.4)*3.5;
+      c.setAttribute('cx', cx.toFixed(1));
+      c.setAttribute('cy', cy.toFixed(1));
+      c.setAttribute('r',  r.toFixed(1));
+      c.setAttribute('fill', cols[Math.floor(Math.random()*cols.length)]);
+      c.setAttribute('opacity','0');
+      c._finalOp = (0.10 + Math.random()*0.55).toFixed(2);
+      c._cx = cx;
+      dots.appendChild(c);
+      dotArr.push(c);
+    }
+
+    /* ── show tag ── */
+    tag.style.opacity='0';
+    setTimeout(function(){
+      tag.style.opacity='1';
+
+      /* ── sweep animation ── */
+      var fontP = document.fonts ? document.fonts.ready : Promise.resolve();
+      fontP.then(function(){
+        var t0 = null, dur = 2700;
+        function sweep(ts){
+          if(!t0) t0=ts;
+          var prog = Math.min((ts-t0)/dur,1);
+          var ease = prog<0.5 ? 2*prog*prog : -1+(4-2*prog)*prog;
+          var w = ease*960;
+          sweepR.setAttribute('width', w.toFixed(1));
+          haloR.setAttribute('width',  (w+70).toFixed(1));
+          /* reveal dots as spray passes */
+          for(var j=0;j<dotArr.length;j++){
+            if(dotArr[j]._cx < w-10 && dotArr[j].getAttribute('opacity')==='0'){
+              dotArr[j].setAttribute('opacity', dotArr[j]._finalOp);
+            }
+          }
+          if(prog<1) requestAnimationFrame(sweep);
+        }
+        requestAnimationFrame(sweep);
+      });
+
+    }, 600);
+
+    /* ── 2-minute transition ── */
+    setTimeout(function(){
+      p1.style.opacity='0';
+      setTimeout(function(){
+        p2.style.opacity='1';
+        drawFace();
+      }, 1400);
+      /* disappear completely after face plays for 30 s */
+      setTimeout(function(){
+        tag.style.opacity='0';
+        setTimeout(function(){ tag.style.display='none'; }, 800);
+      }, 33000);
+    }, 120000);
+  }
+
+  function drawFace(){
+    function fade(id, delay, prop, val){
+      setTimeout(function(){
+        var el=document.getElementById(id);
+        if(!el) return;
+        el.style.transition = (prop||'opacity') + ' 0.55s ease';
+        if(prop==='stroke-dashoffset') el.style.strokeDashoffset=val;
+        else el.setAttribute('opacity', val||'1');
+      }, delay);
+    }
+    /* face circle */
+    setTimeout(function(){
+      var f=document.getElementById('gcFace');
+      if(f){ f.style.transition='stroke-dashoffset 1.3s cubic-bezier(0.37,0,0.63,1)'; f.style.strokeDashoffset='0'; }
+    }, 100);
+    /* brows */
+    ['gcBrowL','gcBrowR'].forEach(function(id,i){
+      setTimeout(function(){
+        var el=document.getElementById(id);
+        if(el){ el.style.transition='stroke-dashoffset 0.35s ease'; el.style.strokeDashoffset='0'; }
+      }, 1000+i*150);
+    });
+    /* eyes */
+    fade('gcEyeL', 1400); fade('gcEyeR', 1600);
+    /* blush */
+    setTimeout(function(){
+      ['gcBl','gcBr'].forEach(function(id){ var el=document.getElementById(id); if(el){el.style.transition='opacity 0.6s ease';el.setAttribute('opacity','0.18');} });
+    }, 1800);
+    /* smile */
+    setTimeout(function(){
+      var s=document.getElementById('gcSmile');
+      if(s){ s.style.transition='stroke-dashoffset 0.7s cubic-bezier(0.37,0,0.63,1)'; s.style.strokeDashoffset='0'; }
+    }, 2100);
+    /* stars + caption */
+    ['gcS1','gcS2','gcS3','gcS4'].forEach(function(id,i){ fade(id, 2700+i*200); });
+    fade('gcTxt', 3600);
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Graffiti Tag",
+  "settings": [],
+  "presets": [{ "name": "Graffiti Tag" }]
+}
+{% endschema %}

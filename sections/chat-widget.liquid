@@ -1,0 +1,88 @@
+<style>
+.chat-widget { position: fixed !important; z-index: 99999 !important; background: transparent !important; box-shadow: none !important; filter: none !important; }
+@media (max-width: 767px) {
+  .chat-widget { bottom: 5rem !important; }
+}
+html body .chat-widget__btn {
+  background: #ff42a1 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  border: none !important;
+  color: #fff !important;
+}
+html body .chat-widget__btn::before,
+html body .chat-widget__btn::after {
+  display: none !important;
+}
+html body .chat-widget__btn svg,
+html body .chat-widget__btn svg path {
+  stroke: #fff !important;
+  fill: none !important;
+}
+</style>
+<div class="chat-widget">
+  <div class="chat-widget__panel" style="display:none">
+    <div class="chat-widget__header">
+      <div class="chat-widget__avatar">🧸</div>
+      <div class="chat-widget__info">
+        <div class="chat-widget__name">Toylvia Support</div>
+        <div class="chat-widget__status"><span class="chat-widget__status-dot"></span> Online — typically replies instantly</div>
+      </div>
+      <button class="chat-widget__close icon-btn" style="color:hsl(var(--secondary-foreground))">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="chat-widget__messages">
+      <div class="chat-msg chat-msg--bot">
+        <div class="chat-msg__avatar">🧸</div>
+        <div class="chat-msg__bubble">Hi there! 👋 Welcome to Toylvia! How can I help you today?</div>
+      </div>
+    </div>
+    <div class="chat-widget__input-area">
+      <input type="text" class="chat-widget__input" placeholder="Type a message…">
+      <button class="chat-widget__send">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      </button>
+    </div>
+  </div>
+  <button class="chat-widget__btn" style="background:#ff42a1!important;color:#fff!important;">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+  </button>
+</div>
+
+<script>
+(function() {
+  var widget = document.querySelector('.chat-widget');
+  if (!widget) return;
+  document.body.appendChild(widget);
+  widget.style.transition = 'opacity 0.35s ease, visibility 0.35s ease';
+  widget.style.opacity = '0';
+  widget.style.visibility = 'hidden';
+  widget.style.pointerEvents = 'none';
+
+  var lastY = window.scrollY;
+
+  function check() {
+    var currentY = window.scrollY;
+    var goingDown = currentY > lastY;
+    lastY = currentY;
+    var total = document.body.scrollHeight - window.innerHeight;
+    var pct = total > 0 ? currentY / total : 0;
+    var fromBottom = document.body.scrollHeight - currentY - window.innerHeight;
+    var show = pct >= 0.5 && goingDown && fromBottom > 150;
+    widget.style.opacity = show ? '1' : '0';
+    widget.style.visibility = show ? 'visible' : 'hidden';
+    widget.style.pointerEvents = show ? 'auto' : 'none';
+  }
+
+  window.addEventListener('scroll', check, { passive: true });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Chat Widget",
+  "presets": [{ "name": "Chat Widget" }]
+}
+{% endschema %}

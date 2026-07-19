@@ -1,0 +1,116 @@
+<style>
+  @media (max-width: 767px) { .cart-page { padding: 1.5rem 1.25rem !important; } }
+  .tv-checkout-btn { display:block !important; width:100% !important; padding:1rem !important; border-radius:999px !important; background:#ff42a1 !important; color:#fff !important; font-weight:800 !important; font-size:16px !important; text-align:center !important; text-decoration:none !important; box-shadow:0 4px 14px rgba(255,66,161,0.35) !important; border:none !important; transition:opacity 0.2s !important; }
+  .tv-checkout-btn:hover { opacity:0.88 !important; color:#fff !important; }
+  .tv-remove-btn { padding:3px 10px !important; font-size:11.5px !important; font-weight:700 !important; color:#dc2626 !important; background:none !important; border:1.5px solid #fecaca !important; border-radius:999px !important; cursor:pointer !important; margin-left:auto !important; box-shadow:none !important; transition:background 0.15s !important; }
+  .tv-remove-btn:hover { background:#fff1f2 !important; }
+</style>
+
+<div class="cart-page scroll-reveal" style="padding:3rem;">
+  <div style="max-width:800px;margin:0 auto">
+    <div style="margin-bottom:2rem"><a href="javascript:history.back()" class="back-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</a></div>
+    <h1 style="font-size:2rem;font-weight:700;margin-bottom:1.5rem">Shopping Cart</h1>
+    {% if cart.item_count == 0 %}
+      <div style="text-align:center;padding:4rem 0;color:hsl(var(--muted-foreground))">
+        <p style="font-size:18px;margin-bottom:1rem">Your cart is empty</p>
+        <a href="/collections/all?sort_by=created-descending" class="all-products-btn">Continue Shopping</a>
+      </div>
+    {% else %}
+      {% for item in cart.items %}
+        <div data-item-key="{{ item.key }}" style="display:flex;gap:1.5rem;padding:1.5rem 0;border-bottom:1px solid hsl(var(--border))">
+          <div style="width:100px;height:100px;border-radius:12px;overflow:hidden;flex-shrink:0;background:hsl(var(--muted))">
+            {% if item.product.featured_image %}
+              <img src="{{ item.product.featured_image | image_url: width: 200, format: 'webp' }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover">
+            {% elsif item.image %}
+              <img src="{{ item.image | image_url: width: 200, format: 'webp' }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover">
+            {% endif %}
+          </div>
+          <div style="flex:1">
+            <a href="{{ item.url }}" style="font-weight:600;font-size:16px;color:#111;text-decoration:none;">{{ item.product.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: " | " | remove: "| " | remove: " |" | strip }}</a>
+            {%- unless item.variant.title == 'Default Title' -%}<p style="font-size:13px;color:#888;margin:0.2rem 0">{{ item.variant.title }}</p>{%- endunless -%}
+            <p data-line-price style="font-weight:700;color:#ff42a1;margin:0.2rem 0;font-size:15px;">{{ item.final_line_price | money }}</p>
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.6rem">
+              <button data-cart-qty-btn="-1" onclick="tvCartPageQty('{{ item.key }}', {{ item.quantity | minus: 1 }})" style="width:30px;height:30px;border-radius:6px;border:1.5px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;line-height:1;box-shadow:none;color:#111;">−</button>
+              <span data-qty-display style="width:2rem;text-align:center;font-weight:700;font-size:14px;">{{ item.quantity }}</span>
+              <button data-cart-qty-btn="1" onclick="tvCartPageQty('{{ item.key }}', {{ item.quantity | plus: 1 }})" style="width:30px;height:30px;border-radius:6px;border:1.5px solid #e5e7eb;background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;line-height:1;box-shadow:none;color:#111;">+</button>
+              <button onclick="tvCartPageQty('{{ item.key }}', 0)" class="tv-remove-btn">Remove</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+
+      <div style="padding:2rem 0;margin-top:1rem">
+        <div style="display:flex;justify-content:space-between;font-size:15px;color:#666;margin-bottom:0.5rem">
+          <span>Subtotal</span>
+          <span id="cartPageSubtotal">{{ cart.total_price | money }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:15px;color:#666;margin-bottom:1rem">
+          <span>Shipping</span>
+          <span id="cartPageShippingAmt" style="color:#16a34a;font-weight:700;">FREE</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;border-top:2px solid #f0f0f0;padding-top:1rem">
+          <span style="font-size:20px;font-weight:700;color:#111">Total</span>
+          <span id="cartPageTotal" style="font-size:24px;font-weight:800;color:#111">{{ cart.total_price | money }}</span>
+        </div>
+        <a href="/checkout" class="tv-checkout-btn">Checkout</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function() {
+  window.tvCartPageQty = function(key, qty) {
+    fetch('/cart/change.js', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: key, quantity: Math.max(0, qty)})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(cart) {
+      var row = document.querySelector('[data-item-key="' + key + '"]');
+      if (qty <= 0) {
+        if (row) row.remove();
+        if (cart.item_count === 0) { window.location.reload(); return; }
+      } else if (row) {
+        var qtySpan = row.querySelector('[data-qty-display]');
+        if (qtySpan) qtySpan.textContent = qty;
+        row.querySelectorAll('[data-cart-qty-btn]').forEach(function(btn) {
+          var delta = parseInt(btn.getAttribute('data-cart-qty-btn'), 10);
+          btn.setAttribute('onclick', "tvCartPageQty('" + key + "', " + (qty + delta) + ")");
+        });
+        var cartItem = null;
+        for (var i = 0; i < (cart.items || []).length; i++) {
+          if (cart.items[i].key === key) { cartItem = cart.items[i]; break; }
+        }
+        if (cartItem) {
+          var priceEl = row.querySelector('[data-line-price]');
+          if (priceEl) priceEl.textContent = '$' + (cartItem.line_price / 100).toFixed(2);
+        }
+      }
+      var subtotal = cart.total_price / 100;
+      var subtotalEl = document.getElementById('cartPageSubtotal');
+      var totalEl = document.getElementById('cartPageTotal');
+      if (subtotalEl) subtotalEl.textContent = '$' + subtotal.toFixed(2);
+      if (totalEl) totalEl.textContent = '$' + subtotal.toFixed(2);
+      var badge = document.querySelector('[data-cart-count]');
+      if (badge) { badge.textContent = cart.item_count; badge.style.display = cart.item_count > 0 ? 'flex' : 'none'; }
+    })
+    .catch(function() { window.location.reload(); });
+  };
+
+  // Force checkout button pink — CSS !important keeps losing to theme base
+  var _co = document.querySelector('a.tv-checkout-btn');
+  if (_co) {
+    _co.style.setProperty('background', '#ff42a1', 'important');
+    _co.style.setProperty('color', '#fff', 'important');
+    _co.style.setProperty('border-radius', '999px', 'important');
+    _co.style.setProperty('box-shadow', '0 4px 14px rgba(255,66,161,0.35)', 'important');
+    _co.style.setProperty('display', 'block', 'important');
+    _co.style.setProperty('text-align', 'center', 'important');
+    _co.style.setProperty('text-decoration', 'none', 'important');
+    _co.style.setProperty('font-weight', '800', 'important');
+    _co.style.setProperty('padding', '1rem', 'important');
+  }
+})();
+</script>

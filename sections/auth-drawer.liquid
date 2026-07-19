@@ -1,0 +1,373 @@
+{% comment %}
+  TOYLVIA Auth Drawer — Shopify Liquid Section
+  Drop this file into: sections/auth-drawer.liquid
+  Then render in theme.liquid (inside <body>) with:
+    {% section 'auth-drawer' %}
+
+  Trigger the drawer from anywhere with:
+    <button type="button" data-toylvia-auth-open aria-label="Account">
+      {%- render 'icon-account' -%}
+    </button>
+  (or any element with the attribute  data-toylvia-auth-open )
+{% endcomment %}
+
+<style>
+  #shopify-section-auth-drawer {
+    position: relative;
+    z-index: 10000 !important;
+  }
+
+  .tv-auth-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.45);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+    z-index:9998;
+  }
+  .tv-auth-overlay[data-open="true"]{ opacity:1; pointer-events:auto; }
+
+  .tv-auth-drawer{
+    position:fixed; top:0; right:0; height:100dvh; width:100%;
+    max-width:440px; background:#fff;
+    transform:translateX(100%); transition:transform .3s cubic-bezier(.4,0,.2,1);
+    z-index:9999; display:flex; flex-direction:column;
+    box-shadow:-8px 0 40px rgba(0,0,0,.08);
+    font-family:inherit;
+  }
+  .tv-auth-drawer[data-open="true"]{ transform:translateX(0); }
+
+  .tv-auth-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.25rem 1.5rem; border-bottom:1px solid #eee;
+  }
+  .tv-auth-title{
+    font-size:1.05rem; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; margin:0;
+  }
+  .tv-auth-close{
+    background:none; border:none; cursor:pointer; padding:.5rem;
+    display:flex; align-items:center; justify-content:center;
+    line-height:0; align-self:center;
+  }
+
+  .tv-auth-body{
+    flex:1; overflow-y:auto; padding:1.5rem; display:flex;
+    flex-direction:column; gap:1.25rem;
+  }
+
+  .tv-auth-tabs{
+    display:flex; background:#f4f4f5; border-radius:9999px; padding:.25rem;
+  }
+  .tv-auth-tab{
+    flex:1; padding:.6rem 1rem; border:none; background:transparent;
+    border-radius:9999px; font-size:.78rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.08em; cursor:pointer;
+    color:#71717a; transition:all .2s;
+  }
+  .tv-auth-tab[aria-selected="true"]{
+    background:#fff; color:#18181b; box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+
+  .tv-shop-login-btn{
+    display:flex; align-items:center; justify-content:center; gap:.6rem;
+    width:100%; height:48px; background:#5A31F4; color:#fff;
+    border:none; border-radius:8px; font-weight:600; font-size:.9rem;
+    cursor:pointer; transition:background .2s; text-decoration:none;
+  }
+  .tv-shop-login-btn:hover{ background:#4823d4; }
+
+  .tv-divider{
+    display:flex; align-items:center; gap:.75rem; color:#a1a1aa;
+    font-size:.7rem; text-transform:uppercase; letter-spacing:.1em;
+  }
+  .tv-divider::before,.tv-divider::after{
+    content:""; flex:1; height:1px; background:#e4e4e7;
+  }
+
+  .tv-field{ display:flex; flex-direction:column; gap:.4rem; }
+  .tv-field label{
+    font-size:.78rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.06em; color:#3f3f46;
+  }
+  .tv-field input{
+    height:44px; padding:0 .9rem; border:1px solid #e4e4e7;
+    border-radius:8px; font-size:.95rem; transition:border-color .2s;
+    background:#fff;
+  }
+  .tv-field input:focus{
+    outline:none; border-color:#ec4899;
+    box-shadow:0 0 0 3px rgba(236,72,153,.12);
+  }
+
+  .tv-submit{
+    height:48px; border:none; border-radius:9999px; cursor:pointer;
+    background:linear-gradient(90deg,#ec4899,#06b6d4,#facc15);
+    background-size:200% 100%; background-position:0% 50%;
+    color:#fff; font-weight:700; font-size:.85rem;
+    text-transform:uppercase; letter-spacing:.08em;
+    transition:background-position .4s, transform .15s;
+  }
+  .tv-submit:hover{ background-position:100% 50%; transform:scale(1.02); }
+  .tv-submit:active{ transform:scale(.98); }
+
+  .tv-link{
+    color:#ec4899; text-decoration:none; font-weight:600; font-size:.85rem;
+  }
+  .tv-link:hover{ text-decoration:underline; }
+
+  .tv-form-msg{
+    font-size:.8rem; padding:.6rem .8rem; border-radius:6px;
+  }
+  .tv-form-msg.error{ background:#fee2e2; color:#991b1b; }
+  .tv-form-msg.success{ background:#dcfce7; color:#166534; }
+
+  .tv-account-card{
+    display:flex; align-items:center; gap:1rem; padding:1rem;
+    background:#f4f4f5; border-radius:12px;
+  }
+  .tv-account-avatar{
+    width:48px; height:48px; border-radius:9999px;
+    background:rgba(236,72,153,.15); display:flex;
+    align-items:center; justify-content:center; color:#ec4899;
+    font-weight:700; font-size:1.1rem; flex-shrink:0;
+  }
+  .tv-account-email{
+    font-weight:600; color:#18181b; font-size:.9rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .tv-account-sub{ font-size:.78rem; color:#71717a; }
+
+  .tv-account-action{
+    display:flex; align-items:center; gap:.6rem; padding:.85rem 1rem;
+    border:1px solid #e4e4e7; border-radius:8px; text-decoration:none;
+    color:#18181b; font-size:.88rem; font-weight:500;
+    transition:background .2s;
+  }
+  .tv-account-action:hover{ background:#f4f4f5; }
+
+  .tv-signout{
+    margin-top:auto; height:44px; border:1px solid #e4e4e7; background:#fff;
+    border-radius:8px; cursor:pointer; font-size:.85rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.06em; color:#18181b;
+    display:flex; align-items:center; justify-content:center; gap:.5rem;
+  }
+  .tv-signout:hover{ background:#fef2f2; color:#dc2626; border-color:#fca5a5; }
+
+  .tv-social-btn{
+    display:flex; align-items:center; justify-content:center; gap:.65rem;
+    width:100%; height:48px; border-radius:10px; font-size:.88rem;
+    font-weight:600; text-decoration:none; transition:opacity .2s, box-shadow .2s;
+    border:1px solid #e4e4e7;
+  }
+  .tv-social-btn:hover{ opacity:.88; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .tv-google-btn{ background:#fff; color:#18181b; }
+  .tv-facebook-btn{ background:#1877F2; color:#fff; border-color:#1877F2; }
+  .tv-email-btn{ background:#f4f4f5; color:#18181b; }
+
+  /* ── Reset neumorphic theme overrides inside the drawer ── */
+  .tv-auth-drawer button,
+  .tv-auth-drawer input {
+    background: revert !important;
+    box-shadow: none !important;
+    border-radius: revert !important;
+    color: revert !important;
+    font-weight: revert !important;
+    letter-spacing: revert !important;
+    text-transform: revert !important;
+    transform: none !important;
+    border: revert !important;
+  }
+  .tv-auth-drawer button:hover,
+  .tv-auth-drawer button:active { box-shadow: none !important; transform: none !important; }
+
+  .tv-auth-drawer .tv-submit {
+    background: linear-gradient(90deg,#ec4899,#06b6d4,#facc15) !important;
+    background-size: 200% 100% !important;
+    background-position: 0% 50% !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    border-radius: 9999px !important;
+    height: 48px !important;
+    border: none !important;
+    letter-spacing: .08em !important;
+    text-transform: uppercase !important;
+  }
+  .tv-auth-drawer .tv-submit:hover { background-position: 100% 50% !important; transform: scale(1.02) !important; }
+  .tv-auth-drawer .tv-submit:active { transform: scale(.98) !important; }
+
+  .tv-auth-drawer .tv-auth-tab {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #71717a !important;
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+  }
+  .tv-auth-drawer .tv-auth-tab[aria-selected="true"] {
+    background: #fff !important;
+    color: #18181b !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08) !important;
+  }
+  .tv-auth-drawer .tv-auth-close,
+  .tv-auth-drawer .tv-auth-close:hover,
+  .tv-auth-drawer .tv-auth-close:active,
+  .tv-auth-drawer .tv-auth-close:focus {
+    background: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    color: inherit !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    padding: .5rem !important;
+    transform: none !important;
+    text-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 0 !important;
+    align-self: center !important;
+  }
+  .tv-auth-drawer .tv-signout {
+    background: #fff !important;
+    border: 1px solid #e4e4e7 !important;
+    color: #18181b !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+  }
+  .tv-auth-drawer .tv-signout:hover { background: #fef2f2 !important; color: #dc2626 !important; border-color: #fca5a5 !important; }
+  .tv-auth-drawer .tv-field input {
+    background: #fff !important;
+    border: 1px solid #e4e4e7 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    height: 44px !important;
+    color: #18181b !important;
+  }
+  .tv-auth-drawer .tv-field input:focus {
+    border-color: #ec4899 !important;
+    box-shadow: 0 0 0 3px rgba(236,72,153,.12) !important;
+  }
+</style>
+
+<div class="tv-auth-overlay" data-toylvia-auth-overlay aria-hidden="true"></div>
+
+<aside class="tv-auth-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tv-auth-title"
+        data-toylvia-auth-drawer
+        aria-hidden="true">
+  <div class="tv-auth-header">
+    <h2 id="tv-auth-title" class="tv-auth-title">
+      {% if customer %}My Account{% else %}Sign In{% endif %}
+    </h2>
+    <button type="button" class="tv-auth-close" data-toylvia-auth-close aria-label="Close" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;position:relative;z-index:100;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="tv-auth-body">
+    {%- if customer -%}
+      <div class="tv-account-card">
+        <div class="tv-account-avatar">
+          {{ customer.first_name | default: customer.email | slice: 0 | upcase }}
+        </div>
+        <div style="min-width:0;">
+          <div class="tv-account-email">
+            {% if customer.first_name %}Hi, {{ customer.first_name }}{% else %}{{ customer.email }}{% endif %}
+          </div>
+          <div class="tv-account-sub">Signed in</div>
+        </div>
+      </div>
+
+      <a href="{{ routes.account_url }}" class="tv-account-action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Account
+      </a>
+      <a href="{{ routes.account_url }}/orders" class="tv-account-action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        My Orders
+      </a>
+      <a href="{{ routes.account_addresses_url }}" class="tv-account-action">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Addresses
+      </a>
+
+      <form action="{{ routes.account_logout_url }}" method="post" style="margin-top:auto;">
+        <button type="submit" class="tv-signout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </form>
+
+    {%- else -%}
+      <p style="font-size:.85rem;color:#71717a;margin:0;">Sign in or create an account to track orders, save addresses, and more.</p>
+
+      <a href="{{ routes.account_login_url }}" class="tv-social-btn tv-google-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </a>
+
+      <a href="{{ routes.account_login_url }}" class="tv-social-btn tv-facebook-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        Continue with Facebook
+      </a>
+
+      <a href="{{ routes.account_login_url }}" class="tv-social-btn tv-email-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Continue with Email
+      </a>
+
+      <p style="font-size:.75rem;color:#a1a1aa;text-align:center;margin:0;">
+        By continuing you agree to our <a href="/policies/privacy-policy" class="tv-link">Privacy Policy</a>.
+      </p>
+    {%- endif -%}
+  </div>
+</aside>
+
+<script>
+(function(){
+  var drawer  = document.querySelector('[data-toylvia-auth-drawer]');
+  var overlay = document.querySelector('[data-toylvia-auth-overlay]');
+  if(!drawer || !overlay) return;
+
+  var header = document.getElementById('shopify-section-header');
+
+  function open(){
+    drawer.dataset.open  = 'true';
+    overlay.dataset.open = 'true';
+    drawer.setAttribute('aria-hidden','false');
+    overlay.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    if(header) header.style.pointerEvents = 'none';
+  }
+  function close(){
+    drawer.dataset.open  = 'false';
+    overlay.dataset.open = 'false';
+    drawer.setAttribute('aria-hidden','true');
+    overlay.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    if(header) header.style.pointerEvents = '';
+  }
+
+  document.addEventListener('click', function(e){
+    var openBtn  = e.target.closest('[data-toylvia-auth-open]');
+    var closeBtn = e.target.closest('[data-toylvia-auth-close]');
+    if(openBtn){ e.preventDefault(); open(); }
+    if(closeBtn || e.target === overlay){ close(); }
+
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && drawer.dataset.open === 'true') close();
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "TOYLVIA Auth Drawer",
+  "settings": [],
+  "presets": [{ "name": "TOYLVIA Auth Drawer" }]
+}
+{% endschema %}

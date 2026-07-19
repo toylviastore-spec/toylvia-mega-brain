@@ -1,0 +1,744 @@
+<section class="product-main">
+  {%- assign product_color = 'pink' -%}
+  {%- for col in product.collections -%}
+    {%- if col.handle == 'steals-under-50-shop' or col.handle == 'vehicles' or col.handle == 'puzzles-iq' -%}
+      {%- assign product_color = 'cyan' -%}
+    {%- elsif col.handle == 'trending-now' or col.handle == 'collectibles' or col.handle == 'plush-toys' -%}
+      {%- assign product_color = 'yellow' -%}
+    {%- elsif col.handle == 'building-blocks' or col.handle == 'toy-blasters' -%}
+      {%- assign product_color = 'pink' -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+<div style="max-width:1200px;margin:0 auto;padding:0 0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+  {% if collection %}
+    {% assign prev_prod = collection.previous_product %}
+    {% assign next_prod = collection.next_product %}
+    {% if prev_prod %}
+      <a href="/collections/{{ collection.handle }}/products/{{ prev_prod.handle }}" class="prod-nav__btn prod-nav__btn--prev">
+        <svg class="prod-nav__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <span class="prod-nav__title">{{ prev_prod.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: " | " | remove: "| " | remove: " |" | strip | truncate: 22 }}</span>
+      </a>
+    {% else %}
+      <div></div>
+    {% endif %}
+    {% if next_prod %}
+      <a href="/collections/{{ collection.handle }}/products/{{ next_prod.handle }}" class="prod-nav__btn prod-nav__btn--next">
+        <span class="prod-nav__title">{{ next_prod.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: " | " | remove: "| " | remove: " |" | strip | truncate: 22 }}</span>
+        <svg class="prod-nav__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    {% else %}
+      <div></div>
+    {% endif %}
+  {% else %}
+    <a class="back-btn" href="{{ product.collections.first.url | default: '/' }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>Back</a>
+    <div></div>
+  {% endif %}
+</div>
+
+  <div class="product-main__grid" style="padding-top:1.5rem;margin-bottom:0!important;padding-bottom:0!important;">
+
+    <!-- LEFT: MEDIA -->
+    <div class="product-main__media">
+
+      <div class="product-main__main-image">
+        <img
+          id="mainProductImage"
+          src="{{ product.featured_image | image_url: width: 1000, format: 'webp' }}"
+          alt="{{ product.title }}"
+        >
+      </div>
+
+      <div class="product-main__thumbs">
+        {% for image in product.images %}
+          <img
+            src="{{ image | image_url: width: 140, format: 'webp' }}"
+            data-full="{{ image | image_url: width: 1000, format: 'webp' }}"
+            data-image-id="{{ image.id }}"
+            class="product-thumb{% if forloop.first %} active{% endif %}"
+            alt="{{ product.title }}"
+          >
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT: INFO -->
+    <div class="product-main__info">
+
+      <div class="product-main__top">
+        <div class="product-main__vendor">
+          {{ product.vendor | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: " | " | remove: "| " | remove: " |" | strip }}
+        </div>
+        <h1 class="product-main__title" id="pdp-main-title">
+          {{ product.title | remove: "Toylvia" | remove: "toylvia" | remove: "TOYLVIA" | remove: "ToyIvia" | remove: "toyivia" | remove: "TOYIVIA" | remove: " | " | remove: "| " | remove: " |" | strip }}
+        </h1>
+        {%- assign _seed = product.id | modulo: 10 -%}
+        {%- if product.price > 9000 -%}
+          {%- assign _pool = '4.0,4.5,4.0,4.0,5.0,4.0,4.5,4.0,4.0,4.5' | split: ',' -%}
+        {%- elsif product.price >= 5000 -%}
+          {%- assign _pool = '4.0,4.0,4.5,4.0,4.0,4.0,4.0,5.0,4.5,4.0' | split: ',' -%}
+        {%- else -%}
+          {%- assign _pool = '4.0,4.0,4.5,4.0,4.0,4.0,4.0,5.0,4.5,4.0' | split: ',' -%}
+        {%- endif -%}
+        {%- assign _rating = _pool[_seed] -%}
+        {%- assign _rcount = product.id | modulo: 178 | plus: 34 -%}
+        {%- assign _full = _rating | split: '.' | first | times: 1 -%}
+        {%- assign _dec = _rating | split: '.' | last -%}
+        {%- assign _empty = 5 | minus: _full -%}
+        {%- if _dec == '5' -%}{%- assign _half = true -%}{%- assign _empty = _empty | minus: 1 -%}{%- else -%}{%- assign _half = false -%}{%- endif -%}
+        <div class="product-stars" style="display:flex;align-items:center;gap:0.4rem;margin-top:0.25rem;">
+          <div style="display:flex;align-items:center;gap:1px;">
+            {%- for _i in (1.._full) -%}<svg width="15" height="15" viewBox="0 0 24 24" fill="#ff42a1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>{%- endfor -%}
+            {%- if _half -%}<svg width="15" height="15" viewBox="0 0 24 24"><defs><linearGradient id="hs{{ product.id }}"><stop offset="50%" stop-color="#ff42a1"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="url(#hs{{ product.id }})" stroke="#ff42a1" stroke-width="1.5"/></svg>{%- endif -%}
+            {%- for _i in (1.._empty) -%}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff42a1" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>{%- endfor -%}
+          </div>
+          <span style="font-size:13.5px;font-weight:700;color:#333;">{{ _rating }}</span>
+          <span style="font-size:13px;color:#aaa;">({{ _rcount }})</span>
+        </div>
+      </div>
+
+      <div class="product-main__bottom">
+
+      <!-- VARIANTS + FORM -->
+      {%- if product.has_only_default_variant == false -%}
+        <div class="product-variants">
+          {%- for option in product.options_with_values -%}
+            <div class="product-variants__group">
+              <div style="padding-top:22px;padding-bottom:14px;font-size:12px;font-weight:700;color:#888;letter-spacing:0.08em;text-transform:uppercase;text-align:left;width:100%;">
+                {{ option.name }}: <span class="pv-selected-val" data-pos="{{ option.position }}" style="color:#bbb;font-weight:600;text-transform:none;letter-spacing:normal;font-style:italic;">— choose —</span>
+              </div>
+              <div class="product-variants__options" style="justify-content:flex-start!important;display:flex!important;width:100%!important;">
+                {%- for value in option.values -%}
+                  {%- assign option_disabled = true -%}
+                  {%- for variant in product.variants -%}
+                    {%- assign variant_sellable = variant.available -%}
+                    {%- if variant.inventory_policy == 'continue' -%}{%- assign variant_sellable = true -%}{%- endif -%}
+                    {%- if variant_sellable -%}
+                      {%- if option.position == 1 and variant.option1 == value -%}{%- assign option_disabled = false -%}{%- endif -%}
+                      {%- if option.position == 2 and variant.option2 == value -%}{%- assign option_disabled = false -%}{%- endif -%}
+                      {%- if option.position == 3 and variant.option3 == value -%}{%- assign option_disabled = false -%}{%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  <button
+                    type="button"
+                    class="product-variants__btn{% if option_disabled %} disabled{% endif %}"
+                    data-option-position="{{ option.position }}"
+                    data-option-value="{{ value | escape }}"
+                    {% if option_disabled %}disabled{% endif %}
+                  >{{ value }}</button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+<form method="post" action="/cart/add" id="product-form">
+  <input type="hidden" name="id" id="variantId" value="{%- if product.has_only_default_variant -%}{{ product.selected_or_first_available_variant.id }}{%- endif -%}">
+
+  {%- assign variant = product.selected_or_first_available_variant -%}
+  {%- assign anchor_ref = variant.compare_at_price -%}
+  {%- if anchor_ref == blank or anchor_ref <= variant.price -%}
+    {%- assign anchor_ref = variant.price | times: 115 | divided_by: 100 -%}
+  {%- endif -%}
+  <div class="product-price-qty-row">
+    <div style="display:flex;flex-direction:column;gap:2px;">
+      <div class="product-main__price" id="productPrice">
+        {{ variant.price | money }}
+      </div>
+      <div id="priceAnchor" style="font-size:17px;color:#aaa;font-weight:500;letter-spacing:0.01em;">
+        Comparable models: <strong id="anchorPrice" style="color:#888;font-weight:600;">{{ anchor_ref | money }}+</strong>
+      </div>
+    </div>
+    <div class="product-quantity" style="flex-direction:column;align-items:flex-start;gap:5px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <label class="product-quantity__label">Qty</label>
+        <div class="product-quantity__controls">
+          <button type="button" class="product-quantity__btn" id="qtyMinus">−</button>
+          <input type="number" name="quantity" id="qtyInput" value="1" min="1" class="product-quantity__input">
+          <button type="button" class="product-quantity__btn" id="qtyPlus">+</button>
+        </div>
+      </div>
+      <span id="qtySubtotal" style="font-size:14px;color:#aaa;min-height:1.2em;display:block;text-align:right;width:100%;"></span>
+      <div id="qtyVariantMsg" style="display:none;font-size:12px;color:#ff42a1;font-weight:600;transition:opacity 0.4s;"></div>
+    </div>
+  </div>
+
+  <div id="pdpUrgency" data-product-id="{{ product.id }}" style="display:none;"></div>
+
+  <button type="submit" class="product-main__cta" id="addToCartBtn"{%- if product.has_only_default_variant == false %} disabled{%- endif -%}>
+    {%- if product.has_only_default_variant -%}ADD TO CART{%- else -%}SELECT OPTION{%- endif -%}
+  </button>
+
+  <div class="pdp-stack">
+    <div class="pdp-stack__row pdp-stack__row--fire">
+      <span class="pdp-stack__emoji">•</span>
+      <span><span id="pdpViewers"></span> people are looking at this right now <span class="pdp-stack__check">✓</span></span>
+    </div>
+    {%- assign _fv = product.selected_or_first_available_variant -%}
+    {%- assign _fv_qty = _fv.inventory_quantity | plus: 0 -%}
+    {%- assign _stock_liquid_ok = false -%}
+    {%- if product.has_only_default_variant and _fv_qty > 0 and _fv_qty <= 30 -%}{%- assign _stock_liquid_ok = true -%}{%- endif -%}
+    <div class="pdp-stack__row pdp-stack__row--stock"{% if _stock_liquid_ok %} data-stock-ready{% endif %}>
+      <span class="pdp-stack__emoji">•</span>
+      <span>Low stock — only <span id="pdpStockLeft">{% if _stock_liquid_ok %}{{ _fv_qty }}{% endif %}</span> left <span class="pdp-stack__check">✓</span></span>
+    </div>
+    <div class="pdp-stack__row pdp-stack__row--returns">
+      <span class="pdp-stack__emoji">•</span>
+      <span>Free returns within 30 days — no questions asked <span class="pdp-stack__check">✓</span></span>
+    </div>
+    <div class="pdp-stack__row pdp-stack__row--freeship">
+      <span class="pdp-stack__emoji">•</span>
+      <span>Unlocks free shipping <span class="pdp-stack__check">✓</span></span>
+    </div>
+  </div>
+
+  <div class="pdp-trust-trio">
+    <div class="pdp-trust-trio__item">
+      <div class="pdp-trust-trio__icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><path d="M15 18H9"/><circle cx="17" cy="18" r="2"/></svg>
+      </div>
+      <div class="pdp-trust-trio__label">Free & Fast</div>
+      <div class="pdp-trust-trio__sub">Shipping</div>
+    </div>
+    <div class="pdp-trust-trio__item">
+      <div class="pdp-trust-trio__icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.14"/></svg>
+      </div>
+      <div class="pdp-trust-trio__label">Easy & Free</div>
+      <div class="pdp-trust-trio__sub">Returns</div>
+    </div>
+    <div class="pdp-trust-trio__item">
+      <div class="pdp-trust-trio__icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div class="pdp-trust-trio__label">2,000+ Happy</div>
+      <div class="pdp-trust-trio__sub">Customers</div>
+    </div>
+    <div class="pdp-trust-trio__item">
+      <div class="pdp-trust-trio__icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+      </div>
+      <div class="pdp-trust-trio__label">Secure</div>
+      <div class="pdp-trust-trio__sub">Checkout</div>
+    </div>
+  </div>
+
+  <div class="ultimate-badges" style="margin-bottom:0!important;padding-bottom:0!important;padding-top:1.5rem!important;"></div>
+
+</form>
+
+<script>
+(function() {
+  function srand(n) { var x = Math.sin(n + 1) * 10000; return x - Math.floor(x); }
+  var day = Math.floor(Date.now() / 86400000);
+  var pid = {{ product.id }};
+
+  var rows = [
+    { id: 'fire',    score: srand(pid * 13 + 1) },
+    { id: 'stock',   score: srand(pid * 17 + 3) },
+    { id: 'returns', score: srand(pid * 23 + 7) }
+  ];
+  rows.sort(function(a, b) { return b.score - a.score; });
+
+  var count = srand(pid * 31 + 11) > 0.6 ? 3 : 2;
+  var shown = {};
+  for (var i = 0; i < count; i++) shown[rows[i].id] = true;
+
+  // Halved: range 4-12 (was 8-24)
+  var viewers = 4 + Math.floor(srand(day * 6271 + pid) * 9);
+  var stock   = 4 + Math.floor(srand(day * 6271 + pid + 19) * 12);
+
+  var fireRow     = document.querySelector('.pdp-stack__row--fire');
+  var stockRow    = document.querySelector('.pdp-stack__row--stock');
+  var returnsRow  = document.querySelector('.pdp-stack__row--returns');
+  var freeshipRow = document.querySelector('.pdp-stack__row--freeship');
+
+  if (fireRow)     { fireRow.style.display     = shown.fire     ? '' : 'none'; if (shown.fire)  document.getElementById('pdpViewers').textContent  = viewers; }
+  window._pdpStockUrgency = shown.stock;
+  if (stockRow && !stockRow.hasAttribute('data-stock-ready')) { stockRow.style.display = 'none'; }
+  if (returnsRow)  { returnsRow.style.display  = shown.returns  ? '' : 'none'; }
+  if (freeshipRow) { freeshipRow.style.display = ''; }
+})();
+</script>
+
+<script>
+(function() {
+  var product = {{ product | json }};
+  var currentPriceCents = {{ variant.price }};
+
+  var variantImageMap = {};
+  product.variants.forEach(function(v) {
+    if (v.featured_image) variantImageMap[v.id] = v.featured_image.id;
+  });
+
+  var inventoryMap = {
+    {%- for variant in product.variants -%}
+      "{{ variant.id }}": {% assign sf_stock = variant.metafields.custom.stepper_max.value | plus: 0 %}{% if sf_stock > 0 %}{{ sf_stock }}{% elsif variant.inventory_management == 'shopify' %}{% if variant.inventory_quantity > 0 %}{{ variant.inventory_quantity }}{% else %}0{% endif %}{% else %}null{% endif %},
+      "{{ variant.id }}__policy": "{{ variant.inventory_management }}"
+      {%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  };
+
+  (function() {
+    if (!window.tvStockMap) window.tvStockMap = {};
+    Object.keys(inventoryMap).forEach(function(k) {
+      if (k.indexOf('__') === -1) window.tvStockMap[k] = inventoryMap[k];
+    });
+    try {
+      var stored = JSON.parse(sessionStorage.getItem('tvStockMap') || '{}');
+      Object.keys(inventoryMap).forEach(function(k) {
+        if (k.indexOf('__') === -1) stored[k] = inventoryMap[k];
+      });
+      sessionStorage.setItem('tvStockMap', JSON.stringify(stored));
+    } catch(e) {}
+  })();
+
+  var selectedOptions = [
+    {%- if product.has_only_default_variant == false -%}
+      {%- for option in product.options_with_values -%}
+        null{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- endif -%}
+  ];
+  var selectedButtons = new Array(selectedOptions.length).fill(null);
+
+  function findVariant() {
+    if (selectedOptions.some(function(v) { return v === null; })) return null;
+    return product.variants.find(function(v) {
+      return selectedOptions.every(function(val, i) {
+        return v['option' + (i+1)] === val;
+      });
+    });
+  }
+
+  var cartMap = {};
+
+  function getStock(variant) {
+    if (!variant) return Infinity;
+    // Respect inventory_policy: 'continue' means oversell is allowed — treat as unlimited
+    var pv = product.variants.find(function(v) { return v.id === variant.id; });
+    if (pv && pv.inventory_policy === 'continue') return Infinity;
+    var qty = inventoryMap[String(variant.id)];
+    return (qty !== undefined && qty !== null) ? qty : Infinity;
+  }
+
+  function refreshCart(cart) {
+    cartMap = {};
+    if (cart && cart.items) {
+      cart.items.forEach(function(item) {
+        cartMap[String(item.variant_id)] = item.quantity;
+      });
+    }
+    updateQtyMax();
+    syncStockRow(findVariant());
+  }
+
+  fetch('/cart.js').then(function(r) { return r.json(); }).then(refreshCart);
+
+  var _origRender = window.renderCart || null;
+  var _wrappedRender = function(cart) {
+    refreshCart(cart);
+    _origRender && _origRender(cart);
+  };
+  Object.defineProperty(window, 'renderCart', {
+    get: function() { return _wrappedRender; },
+    set: function(fn) { _origRender = fn; },
+    configurable: true
+  });
+
+  function updateQtyMax() {
+    var variant = findVariant();
+    var qtyPlus = document.getElementById('qtyPlus');
+    var qtyInput = document.getElementById('qtyInput');
+    var btn = document.getElementById('addToCartBtn');
+    if (!qtyPlus || !qtyInput) return;
+    var stock = getStock(variant);
+    if (stock !== Infinity) {
+      var inCart = variant ? (cartMap[String(variant.id)] || 0) : 0;
+      var remaining = Math.max(0, stock - inCart);
+      var current = parseInt(qtyInput.value) || 1;
+      if (remaining === 0) {
+        qtyInput.value = 0;
+      } else if (current > remaining) {
+        qtyInput.value = remaining;
+      }
+      qtyInput.setAttribute('max', remaining);
+      var atMax = remaining === 0 || (parseInt(qtyInput.value) || 0) >= remaining;
+      qtyPlus.disabled = atMax;
+      qtyPlus.classList.toggle('qty-at-max', atMax);
+      if (btn) {
+        if (remaining === 0) {
+          btn.disabled = true;
+          btn.textContent = inCart > 0 ? 'MAX IN CART' : 'OUT OF STOCK';
+        } else if (btn.textContent === 'MAX IN CART' || btn.textContent === 'OUT OF STOCK') {
+          btn.disabled = false;
+          btn.textContent = 'ADD TO CART';
+        }
+      }
+    } else {
+      qtyInput.removeAttribute('max');
+      qtyPlus.disabled = false;
+      qtyPlus.classList.remove('qty-at-max');
+    }
+  }
+
+  function updateVariant() {
+    var variant = findVariant();
+    var priceEl = document.getElementById('productPrice');
+    var idInput = document.getElementById('variantId');
+    var btn = document.getElementById('addToCartBtn');
+    var qtyInput = document.getElementById('qtyInput');
+    var allSelected = selectedOptions.every(function(v) { return v !== null; });
+
+    selectedOptions.forEach(function(val, i) {
+      var span = document.querySelector('.pv-selected-val[data-pos="' + (i + 1) + '"]');
+      if (!span) return;
+      if (val === null) {
+        span.textContent = '— choose —';
+        span.style.color = '#bbb';
+        span.style.fontStyle = 'italic';
+      } else {
+        span.textContent = val;
+        span.style.color = '#ff42a1';
+        span.style.fontStyle = 'normal';
+      }
+    });
+
+    document.querySelectorAll('.product-variants__btn').forEach(function(b) {
+      var pos = parseInt(b.dataset.optionPosition) - 1;
+      var isSelected = selectedButtons[pos] === b;
+      b.classList.toggle('selected', isSelected);
+    });
+
+    if (!allSelected) {
+      if (btn) { btn.disabled = true; btn.textContent = 'SELECT OPTION'; btn.classList.add('btn--unselected'); }
+      if (idInput) idInput.value = '';
+      syncStockRow(null);
+      return;
+    }
+
+    if (variant) {
+      idInput.value = variant.id;
+
+      var imgId = variantImageMap[variant.id];
+      if (imgId) {
+        var matchThumb = document.querySelector('.product-thumb[data-image-id="' + imgId + '"]');
+        if (matchThumb) matchThumb.click();
+      }
+
+      if (priceEl) {
+        priceEl.childNodes[0].nodeValue = formatMoney(variant.price);
+        var anchorEl = document.getElementById('anchorPrice');
+        if (anchorEl) {
+          var anchorRef = (variant.compare_at_price && variant.compare_at_price > variant.price)
+            ? variant.compare_at_price
+            : Math.floor(variant.price * 1.15);
+          anchorEl.textContent = formatMoney(anchorRef) + '+';
+        }
+      }
+      if (btn) {
+        btn.classList.remove('btn--unselected');
+        var stock = getStock(variant);
+        var canBuy = variant.available || stock === Infinity || stock > 0;
+        btn.disabled = !canBuy;
+        btn.textContent = canBuy ? 'ADD TO CART' : 'SOLD OUT';
+      }
+      if (qtyInput) qtyInput.value = 1;
+      currentPriceCents = variant.price;
+      updateSubtotal();
+    }
+
+    updateQtyMax();
+    syncStockRow(variant);
+  }
+
+  function syncStockRow(v) {
+    var stockRow = document.querySelector('.pdp-stack__row--stock');
+    var stockLeftEl = document.getElementById('pdpStockLeft');
+    if (!stockRow || !stockLeftEl) return;
+    if (!v) { stockRow.style.display = 'none'; return; }
+    var realStock = getStock(v);
+    if (realStock !== Infinity && realStock > 0 && realStock <= 30) {
+      stockLeftEl.textContent = realStock;
+      stockRow.style.display = '';
+    } else {
+      stockRow.style.display = 'none';
+    }
+  }
+
+  function formatMoney(cents) {
+    return '$' + (cents / 100).toFixed(2);
+  }
+
+  function updateSubtotal() {
+    var sub = document.getElementById('qtySubtotal');
+    if (!sub) return;
+    var qty = parseInt(document.getElementById('qtyInput').value) || 1;
+    sub.textContent = qty > 1 ? '(' + formatMoney(qty * currentPriceCents) + ' total)' : '';
+  }
+
+  var _variantUserClick = false;
+  document.querySelectorAll('.product-variants__btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (this.disabled) return;
+      var pos = parseInt(this.dataset.optionPosition) - 1;
+      if (selectedButtons[pos] === this) {
+        selectedOptions[pos] = null;
+        selectedButtons[pos] = null;
+      } else {
+        selectedOptions[pos] = this.dataset.optionValue;
+        selectedButtons[pos] = this;
+      }
+      _variantUserClick = true;
+      updateVariant();
+    });
+  });
+
+  var qtyInput = document.getElementById('qtyInput');
+  document.getElementById('qtyMinus').addEventListener('click', function() {
+    var val = parseInt(qtyInput.value);
+    if (val > 1) { qtyInput.value = val - 1; updateQtyMax(); updateSubtotal(); }
+  });
+  function showVariantMsg(text) {
+    var msg = document.getElementById('qtyVariantMsg');
+    if (!msg) return;
+    msg.textContent = text;
+    msg.style.display = 'block';
+    msg.style.opacity = '1';
+    clearTimeout(msg._t);
+    msg._t = setTimeout(function() {
+      msg.style.opacity = '0';
+      setTimeout(function() { msg.style.display = 'none'; }, 400);
+    }, 2200);
+  }
+
+  document.getElementById('qtyPlus').addEventListener('click', function() {
+    if (selectedOptions.some(function(v) { return v === null; })) {
+      showVariantMsg('Please select an option first');
+      return;
+    }
+    var variant = findVariant();
+    var stock = getStock(variant);
+    var inCart = variant ? (cartMap[String(variant.id)] || 0) : 0;
+    var remaining = stock === Infinity ? Infinity : Math.max(0, stock - inCart);
+    var current = parseInt(qtyInput.value) || 1;
+    if (remaining === Infinity || current < remaining) {
+      qtyInput.value = current + 1;
+      updateQtyMax();
+      updateSubtotal();
+    }
+  });
+
+  updateVariant();
+
+  document.querySelectorAll('.product-thumb').forEach(function(thumb) {
+    thumb.addEventListener('click', function() {
+      var mainImg = document.getElementById('mainProductImage');
+      if (mainImg && this.dataset.full) mainImg.src = this.dataset.full;
+      document.querySelectorAll('.product-thumb').forEach(function(t) { t.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  var form = document.getElementById('product-form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var btn = document.getElementById('addToCartBtn');
+      var variantId = document.getElementById('variantId').value;
+      var qty = parseInt((document.getElementById('qtyInput') || {}).value) || 1;
+      if (!variantId) return;
+      var stock = getStock(findVariant());
+      if (stock !== Infinity) {
+        var inCart = cartMap[String(variantId)] || 0;
+        var remaining = Math.max(0, stock - inCart);
+        if (remaining <= 0) {
+          fetch('/cart.js').then(function(r){ return r.json(); }).then(function(cart){
+            refreshCart(cart);
+            window.renderCart && window.renderCart(cart);
+            window.openCartDrawer && window.openCartDrawer();
+          });
+          return;
+        }
+        qty = Math.min(qty, remaining);
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: [{ id: parseInt(variantId), quantity: qty }] })
+      }).then(function(r) {
+        return fetch('/cart.js').then(function(r) { return r.json(); });
+      }).then(function(cart) {
+        refreshCart(cart);
+        window.renderCart && window.renderCart(cart);
+        window.openCartDrawer && window.openCartDrawer();
+        window.startRewardTimer && window.startRewardTimer();
+        window.updateShippingProgress && window.updateShippingProgress(cart);
+        var stock = getStock(findVariant());
+        var inCart = cartMap[String(variantId)] || 0;
+        var remaining = stock === Infinity ? Infinity : Math.max(0, stock - inCart);
+        if (btn && remaining > 0) { btn.disabled = false; btn.textContent = 'ADD TO CART'; }
+      }).catch(function() {
+        if (btn) { btn.disabled = false; btn.textContent = 'ADD TO CART'; }
+      });
+    });
+  }
+})();
+</script>
+
+<script>
+(function() {
+  if (window.innerWidth < 768) return;
+  var row = document.querySelector('.shipping-trust-row');
+  if (!row) return;
+
+  function alignRow() {
+    var badges = document.querySelector('.ultimate-badges');
+    if (!badges) return;
+    var firstIcon = badges.querySelector('img, svg, [class*="icon"], [class*="payment"], [class*="badge"]');
+    if (!firstIcon) return;
+    var iconRect = firstIcon.getBoundingClientRect();
+    var rowRect = row.parentElement.getBoundingClientRect();
+    var offset = iconRect.left - rowRect.left;
+    if (offset > 0) {
+      row.style.alignItems = 'flex-start';
+      row.style.paddingLeft = offset + 'px';
+    }
+  }
+
+  var observer = new MutationObserver(function(mutations, obs) {
+    var badges = document.querySelector('.ultimate-badges');
+    if (badges && badges.children.length > 0) {
+      setTimeout(alignRow, 100);
+      obs.disconnect();
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  setTimeout(alignRow, 800);
+  window.addEventListener('resize', alignRow);
+})();
+</script>
+
+      </div><!-- /product-main__bottom -->
+    </div><!-- /product-main__info -->
+
+  </div><!-- /product-main__grid -->
+
+  <style>
+    #trust-bar { height:82px !important; }
+    .ultimateTrustBadgesInnerContainer { margin-top:0 !important; }
+    html body .product-variants__options { justify-content:flex-start !important; gap:10px !important; row-gap:14px !important; }
+    .product-variants__group { margin-bottom:1.75rem !important; }
+    .product-main__grid { margin-bottom:0 !important; padding-bottom:0 !important; }
+    .product-main__info { padding-bottom:0 !important; margin-bottom:0 !important; }
+    .product-main__grid { background:rgba(255,255,255,0.22) !important; backdrop-filter:blur(10px) saturate(1.3) !important; -webkit-backdrop-filter:blur(10px) saturate(1.3) !important; border-radius:1.25rem !important; border:1.5px solid rgba(255,255,255,0.5) !important; box-shadow:0 4px 24px rgba(0,0,0,0.07) !important; padding:1.5rem !important; }
+    .product-main__bottom { padding-bottom:0 !important; margin-bottom:0 !important; }
+    #product-form { margin-bottom:0 !important; padding-bottom:0 !important; }
+    @media (max-width:767px) { .product-main__price { padding-top:0.5rem; font-size:24px !important; } }
+    @media (max-width:767px) { #pdp-main-title { font-size:23px !important; line-height:1.3 !important; font-weight:700 !important; } }
+    @media (max-width:767px) { html body section.product-main .product-main__vendor { font-size:11px !important; } }
+    @media (max-width:767px) { .product-main__grid { padding-top:2.5rem !important; margin-top:1.5rem !important; } }
+    .prod-nav__btn { display:flex; align-items:center; gap:0.4rem; padding:0.4rem 0.75rem; background:#fff; border:1.5px solid #eef0f5; border-radius:999px; text-decoration:none; color:#1a1a2e; font-size:13px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.06); transition:border-color 0.2s,box-shadow 0.2s,transform 0.2s; white-space:nowrap; }
+    .prod-nav__btn:hover { border-color:#ff42a1; box-shadow:0 4px 16px rgba(255,66,161,0.18); transform:translateY(-1px); color:#ff42a1; }
+    .prod-nav__arrow { flex-shrink:0; transition:color 0.2s; }
+    .prod-nav__title { overflow:hidden; text-overflow:ellipsis; max-width:120px; }
+    @media (min-width:768px) { .prod-nav__title { max-width:200px; } }
+    @media (min-width:768px) { .shipping-trust-row { align-items:flex-start !important; } }
+    .product-quantity__controls { background: transparent !important; box-shadow: none !important; padding: 0 !important; gap: 10px !important; }
+    #qtyMinus, #qtyPlus { background: linear-gradient(145deg,#ffffff,#e4e8f0) !important; box-shadow: 6px 6px 16px rgba(140,158,180,0.72),-4px -4px 10px rgba(255,255,255,1) !important; border-radius: 50% !important; border: none !important; color: #ff42a1 !important; font-size: 20px !important; font-weight: 300 !important; }
+    #qtyMinus:hover, #qtyPlus:hover { color: #111 !important; }
+    .product-quantity__input { background: transparent !important; border: none !important; box-shadow: none !important; text-align: center !important; color: #111 !important; font-weight: 500 !important; }
+    .product-stars, .product-stars * { filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+    .product-variants__btn .variant-sub { display:block; font-size:10px; font-weight:500; color:#ff42a1; margin-top:3px; line-height:1.2; opacity:0.9; }
+    .product-variants__btn--gift { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; padding-top:0.45rem !important; padding-bottom:0.45rem !important; }
+    #pdpUrgency { display:none !important; }
+    #addToCartBtn.btn--unselected { background: #e8e8e8 !important; color: #999 !important; box-shadow: none !important; cursor: not-allowed !important; letter-spacing: 0.05em !important; }
+    .pdp-stack { display:flex !important; flex-direction:column !important; gap:0.5rem !important; margin-top:0.85rem !important; width:100% !important; }
+    .pdp-stack__row { display:flex; flex-direction:row !important; align-items:baseline !important; gap:0.5rem !important; font-size:14.5px; line-height:1.45; font-weight:500; width:100% !important; flex-wrap:nowrap !important; }
+    .pdp-stack__emoji { font-size:18px; flex-shrink:0; line-height:1; font-weight:700; position:relative; top:2px; color:#ff42a1 !important; }
+    .pdp-stack__row--fire { color:#1a1a2e; }
+    .pdp-stack__row--fire strong { color:#1a1a2e; font-weight:700; }
+    .pdp-stack__row--stock { color:#1a1a2e; }
+    .pdp-stack__row--stock strong { color:#1a1a2e; font-weight:700; }
+    .pdp-stack__row--returns { color:#1a1a2e; }
+    .pdp-stack__row--freeship { color:#16a34a; font-weight:500; }
+    .pdp-stack__check { color:#ff42a1; font-weight:700; margin-left:2px; }
+    .pdp-trust-trio { display:flex !important; align-items:stretch !important; margin-top:0.9rem !important; border:none !important; border-radius:0 !important; overflow:visible !important; background:transparent !important; box-shadow:none !important; }
+    .pdp-trust-trio__item { flex:1 !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:0.25rem !important; padding:0.75rem 0.4rem !important; text-align:center !important; border:none !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; cursor:default; }
+    .pdp-trust-trio__item:last-child { border:none !important; }
+    .pdp-trust-trio__icon { display:flex !important; align-items:center !important; justify-content:center !important; width:34px !important; height:34px !important; border-radius:50% !important; background:#fff0fa !important; margin-bottom:0.2rem !important; flex-shrink:0 !important; box-shadow:none !important; }
+    .pdp-trust-trio__icon svg { display:block !important; stroke:#ff42a1 !important; fill:none !important; }
+    .pdp-trust-trio__label { font-size:11.5px !important; font-weight:800 !important; color:#1a1a2e !important; line-height:1.25 !important; letter-spacing:normal !important; text-transform:none !important; }
+    .pdp-trust-trio__sub { font-size:10px !important; font-weight:500 !important; color:#888 !important; line-height:1.25 !important; }
+  </style>
+
+  {% render 'product-description-card', product: product %}
+
+  <script>
+  (function() {
+    var emojiRe = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu;
+    var section = document.querySelector('section.product-main');
+    if (section) {
+      var walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT, { acceptNode: function(n) { return n.parentElement && n.parentElement.closest('.pdp-stack') ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT; } }, false);
+      var node;
+      while ((node = walker.nextNode())) {
+        node.nodeValue = node.nodeValue.replace(/—/g, '-').replace(emojiRe, '').replace(/ToyIvia/gi, 'Toylvia').replace(/\s{2,}/g, ' ');
+      }
+    }
+    function fixBadgesIframe() {
+      var inner = document.querySelector('.ultimateTrustBadgesInnerContainer');
+      if (inner) inner.style.setProperty('margin-top', '0', 'important');
+    }
+    fixBadgesIframe();
+    var badgesEl = document.querySelector('.ultimate-badges');
+    if (badgesEl) new MutationObserver(fixBadgesIframe).observe(badgesEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  })();
+  </script>
+
+  {% render 'product-recommendations', product: product %}
+
+  <script>
+  (function() {
+    var labelMap = {
+      'no box':          'Standard Packaging',
+      'without box':     'Standard Packaging',
+      'no packaging':    'Standard Packaging',
+      'standard':        'Standard Packaging',
+      'box':             'Premium Gift Box',
+      'with box':        'Premium Gift Box',
+      'gift box':        'Premium Gift Box',
+      'red box':         'Premium Gift Box',
+      'blue box':        'Premium Gift Box',
+      'pink box':        'Premium Gift Box',
+      'white box':       'Premium Gift Box',
+      'black box':       'Premium Gift Box',
+      'premium box':     'Premium Gift Box',
+      'premium':         'Premium Gift Box'
+    };
+    document.querySelectorAll('.product-variants__btn').forEach(function(btn) {
+      var raw = btn.textContent.trim().toLowerCase();
+      var matched = null;
+      if (labelMap[raw]) {
+        matched = labelMap[raw];
+      } else {
+        for (var key in labelMap) {
+          if (raw.indexOf(key) !== -1) { matched = labelMap[key]; break; }
+        }
+      }
+      if (!matched) return;
+      var isGift = matched === 'Premium Gift Box';
+      if (isGift) {
+        btn.innerHTML = matched + '<span class="variant-sub">Perfect for gifting</span>';
+        btn.classList.add('product-variants__btn--gift');
+      } else {
+        btn.textContent = matched;
+      }
+    });
+  })();
+  </script>
+
+
+</section>

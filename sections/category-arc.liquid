@@ -1,0 +1,400 @@
+{%- assign categories = "Building,Collectibles,Vehicles,Blasters,Plush,Puzzles" | split: "," -%}
+{%- assign slugs = "building-blocks,collectibles,vehicles,toy-blasters,plush-toys,puzzles-iq" | split: "," -%}
+{%- assign images = "building.png,collectibles.png,vehicles.png,blasters.png,plush1.png,puzzle1.png" | split: "," -%}
+{%- assign descs = "Stack. click. create.,Rare finds. bold drops.,Race past every limit.,Aim. Fire. Win.,Soft hugs all day.,Solve the twister." | split: "," -%}
+{%- assign accent_colors = "#FF6B9D,#A78BFA,#34D399,#60A5FA,#FBBF24,#F87171" | split: "," -%}
+
+<style>
+@property --holo-x {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --holo-y {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.holo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 0 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  .holo-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 0 12px;
+  }
+}
+
+.holo-card {
+  --holo-x: 0;
+  --holo-y: 0;
+  --accent: #A78BFA;
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  aspect-ratio: 3/4;
+  transform-style: preserve-3d;
+  transform:
+    rotateY(calc(20deg * var(--holo-x)))
+    rotateX(calc(-20deg * var(--holo-y)));
+  transition:
+    --holo-x 0.6s ease,
+    --holo-y 0.6s ease,
+    box-shadow 0.4s ease;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(255,255,255,0.08);
+  will-change: transform;
+  background: #0d0d14;
+}
+
+.holo-card:hover {
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.55),
+    0 0 40px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 0 0 1px rgba(255,255,255,0.15);
+}
+
+/* iridescent base */
+.holo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      ellipse at
+        calc(50% + calc(var(--holo-x) * 40%))
+        calc(50% + calc(var(--holo-y) * 40%)),
+      color-mix(in srgb, var(--accent) 55%, #fff 45%) 0%,
+      color-mix(in srgb, var(--accent) 70%, #000) 35%,
+      #0d0d14 75%
+    );
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.holo-card:hover .holo-bg {
+  opacity: 0.85;
+}
+
+/* shimmer foil lines */
+.holo-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    calc(60deg + calc(var(--holo-x) * 20deg)),
+    rgba(255,255,255,0.00) 0px,
+    rgba(255,255,255,0.06) 2px,
+    rgba(255,255,255,0.00) 4px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.holo-card:hover .holo-lines {
+  opacity: 1;
+}
+
+/* rainbow sheen */
+.holo-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    calc(125deg + calc(var(--holo-x) * 40deg)),
+    rgba(255,80,120,0.18) 0%,
+    rgba(140,100,255,0.18) 20%,
+    rgba(60,220,180,0.18) 40%,
+    rgba(255,200,60,0.18) 60%,
+    rgba(255,80,120,0.18) 80%,
+    rgba(140,100,255,0.18) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.holo-card:hover .holo-sheen {
+  opacity: 1;
+}
+
+/* image layer — floats in 3D */
+.holo-img-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.holo-img {
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+  transform:
+    translateZ(1.2rem)
+    translate(
+      calc(var(--holo-x) * -1.2rem),
+      calc(var(--holo-y) * -1.2rem)
+    );
+  transition:
+    transform 0.6s ease;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+  will-change: transform;
+}
+
+/* edge glint */
+.holo-glint {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 20px;
+  background: radial-gradient(
+    circle at
+      calc(30% + calc(var(--holo-x) * 60%))
+      calc(20% + calc(var(--holo-y) * 60%)),
+    rgba(255,255,255,0.22) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.holo-card:hover .holo-glint {
+  opacity: 1;
+}
+
+/* text */
+.holo-label {
+  position: absolute;
+  bottom: 36px;
+  left: 0; right: 0;
+  z-index: 6;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  transform: translateZ(0.6rem);
+  transition: transform 0.6s ease;
+}
+
+.holo-desc {
+  position: absolute;
+  bottom: 16px;
+  left: 0; right: 0;
+  z-index: 6;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 0.05em;
+  transform: translateZ(0.4rem);
+  transition: transform 0.6s ease;
+}
+
+/* border glow ring */
+.holo-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  background: linear-gradient(
+    calc(135deg + calc(var(--holo-x) * 60deg)),
+    var(--accent),
+    transparent 50%,
+    color-mix(in srgb, var(--accent) 60%, #fff)
+  );
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  padding: 1px;
+}
+
+.holo-card:hover::after {
+  opacity: 1;
+}
+
+/* section wrapper */
+.holo-section {
+  padding: 48px 0 40px;
+}
+
+@media (max-width: 767px) {
+  .holo-section { padding: 32px 0 20px; }
+  .arc-search-outer { margin-top: 80px !important; }
+}
+</style>
+
+<section id="cat-section" class="holo-section scroll-reveal" style="display:none">
+  <div class="max-store">
+    <div class="holo-grid">
+      {%- for cat in categories -%}
+        {%- assign idx = forloop.index0 -%}
+        <a
+          class="holo-card"
+          href="/collections/{{ slugs[idx] }}"
+          style="--accent: {{ accent_colors[idx] }}; animation-delay: {{ idx | times: 0.15 }}s;"
+          data-holo
+        >
+          <div class="holo-bg"></div>
+          <div class="holo-lines"></div>
+          <div class="holo-sheen"></div>
+          <div class="holo-glint"></div>
+          <div class="holo-img-wrap">
+            <img
+              class="holo-img"
+              src="{{ images[idx] | prepend: 'https://toylvia.com/cdn/shop/files/' }}"
+              alt="{{ cat }}"
+              loading="lazy"
+            >
+          </div>
+          <div class="holo-label">{{ cat }}</div>
+          <div class="holo-desc">{{ descs[idx] }}</div>
+        </a>
+      {%- endfor -%}
+    </div>
+
+    <div class="all-products-btn__wrapper arc-search-outer" style="display:flex;justify-content:center;margin-top:40px;padding:0 24px;box-sizing:border-box;position:relative;z-index:10;">
+      <div class="arc-search-wrap" style="position:relative;width:100%;max-width:none;">
+        <div class="all-products-btn" style="display:flex;align-items:center;gap:0.55rem;padding:0.8rem 1.5rem;cursor:text;width:100%;box-sizing:border-box;" onclick="document.getElementById('arcSearchQ').focus()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="arcSearchQ" type="text" placeholder="Search for toys..." autocomplete="off" style="border:none;outline:none;background:transparent;font-size:14px;font-weight:600;color:#111;flex:1;min-width:0;font-family:inherit;" oninput="arcSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();arcGo(this.value)}" onblur="setTimeout(function(){var d=document.getElementById('arcDrop');if(d)d.style.display='none';},160)">
+        </div>
+        <div id="arcDrop" style="display:none;position:fixed;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.15);overflow:hidden;z-index:9999;max-height:320px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var cards = document.querySelectorAll('[data-holo]');
+
+  cards.forEach(function (card) {
+    card.addEventListener('mousemove', function (e) {
+      var rect = card.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var rx = (e.clientX - cx) / (rect.width / 2);
+      var ry = (e.clientY - cy) / (rect.height / 2);
+      card.style.setProperty('--holo-x', rx.toFixed(3));
+      card.style.setProperty('--holo-y', ry.toFixed(3));
+    });
+
+    card.addEventListener('mouseleave', function () {
+      card.style.setProperty('--holo-x', '0');
+      card.style.setProperty('--holo-y', '0');
+    });
+
+    // touch support
+    card.addEventListener('touchmove', function (e) {
+      var t = e.touches[0];
+      var rect = card.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var rx = (t.clientX - cx) / (rect.width / 2);
+      var ry = (t.clientY - cy) / (rect.height / 2);
+      card.style.setProperty('--holo-x', Math.max(-1, Math.min(1, rx)).toFixed(3));
+      card.style.setProperty('--holo-y', Math.max(-1, Math.min(1, ry)).toFixed(3));
+    }, { passive: true });
+
+    card.addEventListener('touchend', function () {
+      card.style.setProperty('--holo-x', '0');
+      card.style.setProperty('--holo-y', '0');
+    });
+  });
+
+  // bfcache cleanup
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      cards.forEach(function (c) {
+        c.style.setProperty('--holo-x', '0');
+        c.style.setProperty('--holo-y', '0');
+      });
+    }
+  });
+})();
+
+// Search
+var _arcT;
+function arcPositionDrop(d) {
+  if (!d) return;
+  if (d.parentElement !== document.body) document.body.appendChild(d);
+  var wrap = document.querySelector('.arc-search-wrap');
+  if (!wrap) return;
+  var r = wrap.getBoundingClientRect();
+  d.style.position = 'fixed';
+  d.style.top = (r.bottom + 6) + 'px';
+  d.style.left = r.left + 'px';
+  d.style.width = r.width + 'px';
+  d.style.right = 'auto';
+  d.style.bottom = 'auto';
+}
+function arcSearch(q, dropId) {
+  var d = document.getElementById(dropId || 'arcDrop');
+  if (!d) return;
+  if (!q || q.trim().length < 3) { d.style.display = 'none'; return; }
+  arcPositionDrop(d);
+  clearTimeout(_arcT);
+  _arcT = setTimeout(function () {
+    fetch('/search/suggest.json?q=' + encodeURIComponent(q.trim()) + '&resources[type]=product&resources[limit]=6')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var p = (data.resources && data.resources.results && data.resources.results.products) || [];
+        if (!p.length) { d.innerHTML = '<div style="text-align:center;padding:1rem;color:#aaa;font-size:13px;">No results</div>'; d.style.display = 'block'; return; }
+        var h = '';
+        p.forEach(function (i) {
+          var price = i.price ? '$' + parseFloat(i.price).toFixed(2) : '';
+          var img = i.featured_image && i.featured_image.url ? i.featured_image.url.replace(/\.(jpg|png|gif|webp)/, '_80x80.$1') : '';
+          var imgH = img ? '<img src="' + img + '" style="width:44px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0">' : '<div style="width:44px;height:44px;background:#f0f0f0;border-radius:6px;flex-shrink:0"></div>';
+          var ct = i.title.replace(/toylvia/gi, '').replace(/\s*\|\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+          h += '<a href="' + i.url + '" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 1rem;text-decoration:none;color:inherit;border-bottom:1px solid #f5f5f5;">' + imgH + '<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + ct + '</div><div style="font-size:12px;color:#ff42a1;font-weight:700;margin-top:2px;">' + price + '</div></div></a>';
+        });
+        d.innerHTML = h; d.style.display = 'block';
+      })
+      .catch(function () { d.style.display = 'none'; });
+  }, 200);
+}
+function arcGo(q) { if (q && q.trim()) window.location.href = '/search?q=' + encodeURIComponent(q.trim()) + '&type=product'; }
+window.addEventListener('scroll', function () { var d = document.getElementById('arcDrop'); if (d && d.style.display !== 'none') arcPositionDrop(d); }, { passive: true });
+</script>
+
+{% schema %}
+{
+  "name": "Category Arc",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 35
+    }
+  ],
+  "presets": [
+    { "name": "Category Arc" }
+  ]
+}
+{% endschema %}

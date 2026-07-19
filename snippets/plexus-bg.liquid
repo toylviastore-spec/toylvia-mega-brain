@@ -1,0 +1,323 @@
+<canvas id="plexus-bg" aria-hidden="true"></canvas>
+
+<style>
+  #plexus-bg {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 9999; pointer-events: none;
+    background: transparent;
+  }
+</style>
+
+<script>
+(function () {
+  if (window.innerWidth <= 767) { var c = document.getElementById('plexus-bg'); if (c) c.style.display = 'none'; return; }
+  var canvas = document.getElementById('plexus-bg');
+  var ctx    = canvas.getContext('2d');
+
+  var DIRS = [
+    { dx:  1, dy:  0 },
+    { dx:  0, dy:  1 },
+    { dx: -1, dy:  0 },
+    { dx:  0, dy: -1 },
+  ];
+
+  var SEG_MIN      = 15;
+  var SEG_MAX      = 20;
+  var MAX_BENDS    = 3;
+  var MAX_DIST     = 350;
+  var SPEED        = 0.7;
+  var MAX_DEPTH    = 0;
+  var MAX_ARMS     = 60;
+  var LINE_COLOR   = 'rgba(59,130,246,0.82)';
+
+  var SAMPLE_STEP   = 1;
+  var MAX_PARTICLES = 6000;
+
+  var activeArms    = [];
+  var staticArms    = [];
+  var shatterPixels = [];
+
+  var shatterTimer = null;
+
+  /* ── Obstacle zones ─────────────────────────────── */
+  var obstacles = [];
+  var OBS_ALWAYS = { BUTTON:1, A:1, INPUT:1, SELECT:1, TEXTAREA:1, IMG:1,
+                     H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, P:1, LABEL:1, LI:1, SPAN:1 };
+  var OBS_SKIP   = { HTML:1, BODY:1, SCRIPT:1, STYLE:1, NOSCRIPT:1, HEAD:1, LINK:1 };
+
+  var bodyBg = window.getComputedStyle(document.body).backgroundColor;
+
+  function buildObstacles() {
+    obstacles = [];
+    var sx = window.scrollX || 0;
+    var sy = window.scrollY || 0;
+    var vw = window.innerWidth;
+    var all = document.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el === canvas || OBS_SKIP[el.tagName]) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) continue;
+      if (OBS_ALWAYS[el.tagName]) {
+        obstacles.push({ l:r.left+sx-12, t:r.top+sy-12, r:r.right+sx+12, b:r.bottom+sy+12 });
+        continue;
+      }
+      var s   = window.getComputedStyle(el);
+      var bg  = s.backgroundColor;
+      var bgi = s.backgroundImage;
+      var bdf = s.backdropFilter || s.webkitBackdropFilter || '';
+      var hasBg      = bg  && bg  !== 'transparent' && bg  !== 'rgba(0, 0, 0, 0)';
+      var hasBgImg   = bgi && bgi !== 'none' && bgi.indexOf('url(') !== -1;
+      var hasBdFilter = bdf && bdf !== 'none' && bdf !== '';
+      if (!hasBg && !hasBgImg && !hasBdFilter) continue;
+      // Skip wide solid-color wrappers matching the page background (layout wrappers)
+      // but never skip glass/blur elements even if wide
+      if (!hasBdFilter && hasBg && !hasBgImg && bg === bodyBg && r.width > vw * 0.5) continue;
+      obstacles.push({ l:r.left+sx-12, t:r.top+sy-12, r:r.right+sx+12, b:r.bottom+sy+12 });
+    }
+  }
+
+  function inObstacle(px, py) {
+    for (var i = 0; i < obstacles.length; i++) {
+      var o = obstacles[i];
+      if (px >= o.l && px <= o.r && py >= o.t && py <= o.b) return true;
+    }
+    return false;
+  }
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    buildObstacles();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', function() { setTimeout(buildObstacles, 400); });
+
+  /* ── Helpers ────────────────────────────────────── */
+  function randSeg() {
+    return SEG_MIN + Math.floor(Math.random() * (SEG_MAX - SEG_MIN + 1));
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+
+  /* ── Arm factory ────────────────────────────────── */
+  function createArm(x, y, dir, depth) {
+    return {
+      points:     [{ x: x, y: y }],
+      tipX:       x, tipY: y,
+      dir:        dir,
+      segDist:    0, segLen: randSeg(),
+      bends:      0, totalDist: 0,
+      depth:      depth,
+      lineDone:   false,
+      phase:      'LINE',
+    };
+  }
+
+  function startAt(ox, oy) {
+    if (inObstacle(ox, oy)) return;
+    var dirs = [0, 1, 2, 3];
+    for (var i = dirs.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = dirs[i]; dirs[i] = dirs[j]; dirs[j] = t;
+    }
+    if (activeArms.length < MAX_ARMS) {
+      activeArms.push(createArm(ox, oy, dirs[0], 0));
+    }
+  }
+
+  /* ── LINE phase ─────────────────────────────────── */
+  function stepLine(arm) {
+    if (arm.lineDone) return;
+    arm.segDist   += SPEED;
+    arm.totalDist += SPEED;
+
+    while (arm.segDist >= arm.segLen && !arm.lineDone) {
+      var d    = DIRS[arm.dir];
+      var last = arm.points[arm.points.length - 1];
+      var bx   = last.x + d.dx * arm.segLen;
+      var by   = last.y + d.dy * arm.segLen;
+
+      if (inObstacle(bx, by)) { arm.lineDone = true; break; }
+
+      arm.segDist -= arm.segLen;
+      arm.bends++;
+      arm.points.push({ x: bx, y: by });
+
+      if (arm.bends >= MAX_BENDS || arm.totalDist >= MAX_DIST) {
+        arm.tipX = bx; arm.tipY = by;
+        arm.lineDone = true;
+        break;
+      }
+      arm.dir    = Math.random() < 0.5 ? (arm.dir + 1) % 4 : (arm.dir + 3) % 4;
+      arm.segLen = randSeg();
+    }
+
+    if (!arm.lineDone) {
+      var d    = DIRS[arm.dir];
+      var last = arm.points[arm.points.length - 1];
+      var ntx  = last.x + d.dx * arm.segDist;
+      var nty  = last.y + d.dy * arm.segDist;
+      if (inObstacle(ntx, nty)) { arm.lineDone = true; }
+      else { arm.tipX = ntx; arm.tipY = nty; }
+    }
+  }
+
+  function drawArmLine(arm) {
+    if (!arm.points.length) return;
+    var n   = arm.points.length;
+    var lp  = arm.points[n - 1];
+    var fp  = n >= 2 ? arm.points[n - 2] : arm.points[0];
+    var hasTip = (arm.tipX !== lp.x || arm.tipY !== lp.y);
+
+    // Solid portion: everything up to the second-to-last committed point
+    ctx.strokeStyle = LINE_COLOR;
+    if (n >= 3) {
+      ctx.beginPath();
+      ctx.moveTo(arm.points[0].x, arm.points[0].y);
+      for (var i = 1; i < n - 1; i++) ctx.lineTo(arm.points[i].x, arm.points[i].y);
+      ctx.stroke();
+    }
+
+    // Fade portion: last committed segment + growing tip, gradient → transparent
+    var ex = hasTip ? arm.tipX : lp.x;
+    var ey = hasTip ? arm.tipY : lp.y;
+    if (fp.x !== ex || fp.y !== ey) {
+      var grad = ctx.createLinearGradient(fp.x, fp.y, ex, ey);
+      grad.addColorStop(0, 'rgba(59,130,246,0.82)');
+      grad.addColorStop(1, 'rgba(59,130,246,0)');
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(fp.x, fp.y);
+      ctx.lineTo(lp.x, lp.y);
+      if (hasTip) ctx.lineTo(arm.tipX, arm.tipY);
+      ctx.stroke();
+      ctx.strokeStyle = LINE_COLOR;
+    }
+  }
+
+
+  /* ── Shatter ────────────────────────────────────── */
+  function sampleSegment(x1, y1, x2, y2) {
+    var dx = x2-x1, dy = y2-y1;
+    var len = Math.sqrt(dx*dx + dy*dy);
+    if (len < 0.001) return;
+    var nx = dx/len, ny = dy/len;
+    for (var d = 0; d < len && shatterPixels.length < MAX_PARTICLES; d += SAMPLE_STEP) {
+      var b  = Math.floor((Math.random()-0.5)*50);
+      var py = y1 + ny * d;
+      shatterPixels.push({
+        x: x1+nx*d, y: py,
+        vx: (Math.random()-0.5)*2.0,
+        vy: 0, alpha: 1.0,
+        delay: Math.floor(Math.random()*180),
+        grav:  Math.random() < 0.5 ? 0.003+Math.random()*0.008 : 0.06+Math.random()*0.10,
+        fade:  0.003+Math.random()*0.013,
+        cr: clamp(59 +b,0,255),
+        cg: clamp(130+b,0,255),
+        cb: clamp(246+Math.floor(b*0.4),0,255),
+      });
+    }
+  }
+
+  function shatterArmLines(arm) {
+    for (var i = 0; i < arm.points.length-1; i++)
+      sampleSegment(arm.points[i].x, arm.points[i].y, arm.points[i+1].x, arm.points[i+1].y);
+    var lp = arm.points[arm.points.length-1];
+    if (arm.tipX !== lp.x || arm.tipY !== lp.y) sampleSegment(lp.x, lp.y, arm.tipX, arm.tipY);
+  }
+
+
+  function shatterAll() {
+    for (var i = 0; i < staticArms.length; i++) {
+      shatterArmLines(staticArms[i]);
+    }
+    for (var i = 0; i < activeArms.length; i++) {
+      shatterArmLines(activeArms[i]);
+    }
+    staticArms = []; activeArms = []; shatterTimer = null;
+  }
+
+
+  function updateParticles() {
+    for (var i = shatterPixels.length-1; i >= 0; i--) {
+      var p = shatterPixels[i];
+      if (p.delay > 0) { p.delay--; continue; }
+      p.vy += p.grav; p.x += p.vx; p.y += p.vy;
+      p.alpha -= p.fade;
+      if (p.alpha <= 0) shatterPixels.splice(i, 1);
+    }
+  }
+
+  function drawParticles() {
+    for (var i = 0; i < shatterPixels.length; i++) {
+      var p = shatterPixels[i];
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle   = 'rgb('+p.cr+','+p.cg+','+p.cb+')';
+      ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── Main loop ──────────────────────────────────── */
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(-(window.scrollX || 0), -(window.scrollY || 0));
+    ctx.strokeStyle = LINE_COLOR;
+    ctx.lineWidth   = 1;
+    ctx.lineCap     = 'square';
+    ctx.lineJoin    = 'miter';
+
+    for (var s = 0; s < staticArms.length; s++) {
+      drawArmLine(staticArms[s]);
+    }
+
+    for (var i = activeArms.length-1; i >= 0; i--) {
+      var arm = activeArms[i];
+      if (arm.phase === 'LINE') {
+        stepLine(arm);
+        if (arm.lineDone) {
+          arm.phase = 'DONE';
+          if (arm.depth < MAX_DEPTH && activeArms.length + 2 <= MAX_ARMS && !inObstacle(arm.tipX, arm.tipY)) {
+            activeArms.push(createArm(arm.tipX, arm.tipY, (arm.dir+1)%4, arm.depth+1));
+            activeArms.push(createArm(arm.tipX, arm.tipY, (arm.dir+3)%4, arm.depth+1));
+          }
+          staticArms.push(arm);
+          activeArms.splice(i, 1);
+          continue;
+        }
+      }
+      drawArmLine(arm);
+    }
+
+    updateParticles();
+    drawParticles();
+
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+
+  /* ── Mouse ──────────────────────────────────────── */
+  var _obsTimer = null;
+  window.addEventListener('scroll', function() {
+    clearTimeout(_obsTimer);
+    _obsTimer = setTimeout(buildObstacles, 1000);
+  }, { passive: true });
+
+  // Spawn from random positions instead of mouse cursor
+  function spawnRandom() {
+    var x = Math.random() * window.innerWidth;
+    var y = Math.random() * window.innerHeight;
+    startAt(x, y);
+  }
+  spawnRandom();
+  setInterval(function() {
+    if (staticArms.length + activeArms.length < 10) spawnRandom();
+  }, 4000);
+
+  requestAnimationFrame(draw);
+})();
+</script>

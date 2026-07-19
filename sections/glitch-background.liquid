@@ -1,0 +1,386 @@
+<canvas id="tech-grid-canvas" aria-hidden="true"></canvas>
+<style>
+#tech-grid-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;}
+</style>
+<script>
+(function(){
+  var canvas=document.getElementById("tech-grid-canvas");
+  if(!canvas)return;
+  var ctx=canvas.getContext("2d");
+  var DPR=window.devicePixelRatio||1;
+  function resize(){canvas.width=innerWidth*DPR;canvas.height=innerHeight*DPR;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(DPR,0,0,DPR,0,0);}
+  resize();window.addEventListener("resize",resize);
+  var active=[];
+  function rand(a,b){return a+Math.random()*(b-a);}
+  function sx(v){return Math.round(v)+0.5;}
+  var PALETTE=[
+    [255,66,161],  /* pink */
+    [56,214,232],  /* cyan */
+    [255,212,59]   /* yellow */
+  ];
+  function makeGradientFn(){
+    var i=Math.floor(Math.random()*3);
+    var j=Math.floor(Math.random()*3);
+    while(j===i)j=Math.floor(Math.random()*3);
+    var c1=PALETTE[i],c2=PALETTE[j];
+    var mode=Math.floor(Math.random()*3);
+    return {c1:c1,c2:c2,mode:mode};
+  }
+  function ptT(pt,bb,gmode){
+    var spanX=(bb.maxX-bb.minX)||1;
+    var spanY=(bb.maxY-bb.minY)||1;
+    if(gmode===0)return (pt.x-bb.minX)/spanX;
+    if(gmode===1)return (pt.y-bb.minY)/spanY;
+    return ((pt.x-bb.minX)/spanX*0.5+(pt.y-bb.minY)/spanY*0.5);
+  }
+  function mixColor(c1,c2,t,alpha){
+    var r=Math.round(c1[0]+(c2[0]-c1[0])*t);
+    var g=Math.round(c1[1]+(c2[1]-c1[1])*t);
+    var b=Math.round(c1[2]+(c2[2]-c1[2])*t);
+    return "rgba("+r+","+g+","+b+","+alpha+")";
+  }
+  function extendBBox(bb,x,y){if(x<bb.minX)bb.minX=x;if(x>bb.maxX)bb.maxX=x;if(y<bb.minY)bb.minY=y;if(y>bb.maxY)bb.maxY=y;}
+  function buildGridBlock(ox,oy,cols,rows,cell,alphaMin,alphaMax,bb){
+    var out=[];
+    var x0=Math.round(ox),y0=Math.round(oy);
+    var w=cols*cell,h=rows*cell;
+    extendBBox(bb,x0,y0);extendBBox(bb,x0+w,y0+h);
+    for(var c=0;c<=cols;c++){var vx=x0+c*cell;out.push({kind:"line",pts:[{x:sx(vx),y:sx(y0)},{x:sx(vx),y:sx(y0+h)}],alpha:rand(alphaMin,alphaMax)});}
+    for(var r=0;r<=rows;r++){var vy=y0+r*cell;out.push({kind:"line",pts:[{x:sx(x0),y:sx(vy)},{x:sx(x0+w),y:sx(vy)}],alpha:rand(alphaMin,alphaMax)});}
+    var dotCount=Math.floor(rand(2,5));
+    for(var d=0;d<dotCount;d++){
+      var dc=Math.floor(rand(0,cols+1));
+      var dr=Math.floor(rand(0,rows+1));
+      out.push({kind:"dot",x:Math.round(x0+dc*cell),y:Math.round(y0+dr*cell),r:rand(1.4,2.4),alpha:rand(0.35,0.55)});
+    }
+    return out;
+  }
+  function addScatter(elements,centerX,centerY,spread,bb){
+    var lone=Math.floor(rand(3,8));
+    for(var i=0;i<lone;i++){
+      var dx=centerX+rand(-spread,spread);
+      var dy=centerY+rand(-spread,spread);
+      extendBBox(bb,dx,dy);
+      elements.push({kind:"dot",x:Math.round(dx),y:Math.round(dy),r:rand(0.9,1.9),alpha:rand(0.3,0.48)});
+    }
+    var ticks=Math.floor(rand(3,7));
+    for(var j=0;j<ticks;j++){
+      var tx=centerX+rand(-spread,spread);
+      var ty=centerY+rand(-spread,spread);
+      var len=rand(12,40);
+      var horiz=Math.random()<0.5;
+      extendBBox(bb,tx,ty);extendBBox(bb,tx+(horiz?len:0),ty+(horiz?0:len));
+      if(horiz)elements.push({kind:"line",pts:[{x:sx(tx),y:sx(ty)},{x:sx(tx+len),y:sx(ty)}],alpha:rand(0.22,0.36)});
+      else elements.push({kind:"line",pts:[{x:sx(tx),y:sx(ty)},{x:sx(tx),y:sx(ty+len)}],alpha:rand(0.22,0.36)});
+    }
+    var diags=Math.floor(rand(1,3));
+    for(var k=0;k<diags;k++){
+      var dxx=centerX+rand(-spread,spread);
+      var dyy=centerY+rand(-spread,spread);
+      var ln=rand(20,55);
+      var signX=Math.random()<0.5?1:-1;
+      var signY=Math.random()<0.5?1:-1;
+      extendBBox(bb,dxx,dyy);extendBBox(bb,dxx+signX*ln,dyy+signY*ln);
+      elements.push({kind:"line",pts:[{x:sx(dxx),y:sx(dyy)},{x:sx(dxx+signX*ln),y:sx(dyy+signY*ln)}],alpha:rand(0.2,0.32)});
+    }
+    if(Math.random()<0.7){
+      var bx=centerX+rand(-spread,spread);
+      var by=centerY+rand(-spread,spread);
+      var bl=rand(18,36);
+      var bh=Math.random()<0.5;
+      var gap=6;
+      extendBBox(bb,bx,by);extendBBox(bb,bx+bl,by+bl);
+      if(bh){elements.push({kind:"line",pts:[{x:sx(bx),y:sx(by)},{x:sx(bx+bl),y:sx(by)}],alpha:rand(0.24,0.38)});
+             elements.push({kind:"line",pts:[{x:sx(bx),y:sx(by+gap)},{x:sx(bx+bl),y:sx(by+gap)}],alpha:rand(0.24,0.38)});}
+      else{elements.push({kind:"line",pts:[{x:sx(bx),y:sx(by)},{x:sx(bx),y:sx(by+bl)}],alpha:rand(0.24,0.38)});
+           elements.push({kind:"line",pts:[{x:sx(bx+gap),y:sx(by)},{x:sx(bx+gap),y:sx(by+bl)}],alpha:rand(0.24,0.38)});}
+    }
+  }
+  function finalizeColors(run){
+    for(var i=0;i<run.lines.length;i++){
+      var el=run.lines[i];
+      var pt=el.kind==="dot"?{x:el.x,y:el.y}:el.pts[Math.floor(el.pts.length/2)];
+      var t=ptT(pt,run.bb,run.grad.mode);
+      t=Math.max(0,Math.min(1,t));
+      el.color=mixColor(run.grad.c1,run.grad.c2,t,el.alpha);
+    }
+  }
+  function addCurves(ls,cx,cy,radius,nMin,nMax,bb){
+    var n=Math.floor(rand(nMin,nMax+1));
+    for(var i=0;i<n;i++){
+      var a1=Math.random()*Math.PI*2;
+      var len=rand(radius*0.7,radius*1.4);
+      var a2=a1+rand(-Math.PI*0.45,Math.PI*0.45);
+      var x1=cx+Math.cos(a1)*rand(8,radius*0.3);
+      var y1=cy+Math.sin(a1)*rand(8,radius*0.3);
+      var x2=x1+Math.cos(a2)*len;
+      var y2=y1+Math.sin(a2)*len;
+      var midx=(x1+x2)/2, midy=(y1+y2)/2;
+      var nx=-(y2-y1), ny=(x2-x1);
+      var nl=Math.sqrt(nx*nx+ny*ny)||1;
+      var bend=rand(-0.35,0.35)*len;
+      var cpx=midx+nx/nl*bend;
+      var cpy=midy+ny/nl*bend;
+      extendBBox(bb,x1,y1);extendBBox(bb,x2,y2);extendBBox(bb,cpx,cpy);
+      ls.push({kind:"curve",pts:[{x:x1,y:y1},{x:x2,y:y2}],cp:{x:cpx,y:cpy},w:rand(0.7,1.3),alpha:rand(0.16,0.32)});
+    }
+  }
+  function addCurvesArc(ls,cx,cy,r,px,py,angleStart,arcLen,bb){
+    var n=Math.floor(rand(3,6));
+    for(var i=0;i<n;i++){
+      var baseA=angleStart+(arcLen*rand(0.1,0.9))*(Math.random()<0.5?1:-1);
+      var x1=cx+Math.cos(baseA)*(r+rand(6,16));
+      var y1=cy+Math.sin(baseA)*(r+rand(6,16));
+      var ext=rand(70,150);
+      var dirA=baseA+rand(-Math.PI*0.4,Math.PI*0.4);
+      var x2=x1+Math.cos(dirA)*ext;
+      var y2=y1+Math.sin(dirA)*ext;
+      var midx=(x1+x2)/2, midy=(y1+y2)/2;
+      var nx=-(y2-y1), ny=(x2-x1);
+      var nl=Math.sqrt(nx*nx+ny*ny)||1;
+      var bend=rand(-0.45,0.45)*ext;
+      var cpx=midx+nx/nl*bend;
+      var cpy=midy+ny/nl*bend;
+      extendBBox(bb,x1,y1);extendBBox(bb,x2,y2);extendBBox(bb,cpx,cpy);
+      ls.push({kind:"curve",pts:[{x:x1,y:y1},{x:x2,y:y2}],cp:{x:cpx,y:cpy},w:rand(0.8,1.4),alpha:rand(0.18,0.34)});
+    }
+  }
+  function addLongLines(ls,cx,cy,radius,nMin,nMax,bb){
+    var n=Math.floor(rand(nMin,nMax+1));
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2;
+      var len=rand(radius*0.8,radius*1.6);
+      var x1=cx+Math.cos(a)*rand(6,radius*0.25);
+      var y1=cy+Math.sin(a)*rand(6,radius*0.25);
+      var x2=x1+Math.cos(a)*len;
+      var y2=y1+Math.sin(a)*len;
+      extendBBox(bb,x1,y1);extendBBox(bb,x2,y2);
+      ls.push({kind:"line",pts:[{x:sx(x1),y:sx(y1)},{x:sx(x2),y:sx(y2)}],alpha:rand(0.13,0.28)});
+      if(Math.random()<0.35){
+        var tx=rand(0.3,0.7);
+        var bx=x1+(x2-x1)*tx, by=y1+(y2-y1)*tx;
+        var pLen=rand(10,22);
+        var pa=a+Math.PI/2*(Math.random()<0.5?1:-1);
+        ls.push({kind:"line",pts:[{x:sx(bx),y:sx(by)},{x:sx(bx+Math.cos(pa)*pLen),y:sx(by+Math.sin(pa)*pLen)}],alpha:rand(0.14,0.26)});
+      }
+    }
+  }
+    function makeRunRandom(originX,originY){
+    var ls=[];
+    var bb={minX:originX,maxX:originX,minY:originY,maxY:originY};
+    var cell=Math.round(rand(30,48));
+    var cols=Math.floor(rand(1,3));
+    var rows=Math.floor(rand(1,2));
+    var gx=originX-cols*cell/2;
+    var gy=originY-rows*cell/2;
+    if(Math.random()<0.55){ls=ls.concat(buildGridBlock(gx,gy,cols,rows,cell,0.18,0.32,bb));}
+    addCurves(ls,originX,originY,110,3,5,bb);
+    addLongLines(ls,originX,originY,130,2,4,bb);
+    addScatter(ls,originX,originY,90,bb);
+    var grad=makeGradientFn();
+    var run={lines:ls,bb:bb,grad:grad,start:performance.now(),duration:rand(6000,9000)};
+    finalizeColors(run);
+    active.push(run);
+  }
+  function makeRunSphere(cx,cy,sphereRadius){
+    var ls=[];
+    var bb={minX:cx,maxX:cx,minY:cy,maxY:cy};
+    var radius=sphereRadius+rand(4,16);
+    var angleStart=Math.random()*Math.PI*2;
+    var arcLen=Math.PI/2*rand(0.9,1.1);
+    if(Math.random()<0.5)arcLen=-arcLen;
+    var arcSegs=48;
+    var arc=[];
+    for(var i=0;i<=arcSegs;i++){var t=angleStart+(i/arcSegs)*arcLen;var ax=cx+Math.cos(t)*radius,ay=cy+Math.sin(t)*radius;arc.push({x:ax,y:ay});extendBBox(bb,ax,ay);}
+    ls.push({kind:"line",pts:arc,alpha:rand(0.26,0.42)});
+    var endPt=arc[arc.length-1];
+    var tangent=angleStart+arcLen+(arcLen>0?Math.PI/2:-Math.PI/2);
+    var outwardX=Math.cos(tangent),outwardY=Math.sin(tangent);
+    var horizontalFirst=Math.abs(outwardX)>Math.abs(outwardY);
+    var leg1=Math.round(rand(25,55));
+    var leg2=Math.round(rand(20,50));
+    var p0={x:endPt.x,y:endPt.y};
+    var p1,p2;
+    if(horizontalFirst){p1={x:p0.x+(outwardX>0?leg1:-leg1),y:p0.y};p2={x:p1.x,y:p1.y+(outwardY>0?leg2:-leg2)};}
+    else{p1={x:p0.x,y:p0.y+(outwardY>0?leg1:-leg1)};p2={x:p1.x+(outwardX>0?leg2:-leg2),y:p1.y};}
+    extendBBox(bb,p1.x,p1.y);extendBBox(bb,p2.x,p2.y);
+    ls.push({kind:"line",pts:[{x:sx(p0.x),y:sx(p0.y)},{x:sx(p1.x),y:sx(p1.y)},{x:sx(p2.x),y:sx(p2.y)}],alpha:rand(0.22,0.34)});
+    ls.push({kind:"dot",x:Math.round(p1.x),y:Math.round(p1.y),r:rand(1.6,2.6),alpha:rand(0.4,0.6)});
+    ls.push({kind:"dot",x:Math.round(p2.x),y:Math.round(p2.y),r:rand(1.6,2.6),alpha:rand(0.4,0.6)});
+    var gridBlocks=Math.random()<0.45?1:0;
+    for(var gi=0;gi<gridBlocks;gi++){
+      var cell=Math.round(rand(28,44));
+      var cols=Math.floor(rand(1,3));
+      var rows=Math.floor(rand(1,2));
+      var offX=gi===0?0:Math.round(rand(-35,35));
+      var offY=gi===0?0:Math.round(rand(-35,35));
+      ls=ls.concat(buildGridBlock(p2.x+offX,p2.y+offY,cols,rows,cell,0.22,0.38,bb));
+    }
+    addCurvesArc(ls,cx,cy,sphereRadius,p2.x,p2.y,angleStart,arcLen,bb);
+    addLongLines(ls,p2.x,p2.y,130,2,4,bb);
+    addScatter(ls,p2.x,p2.y,85,bb);
+    var grad=makeGradientFn();
+    var run={lines:ls,bb:bb,grad:grad,start:performance.now(),duration:rand(5500,8500)};
+    finalizeColors(run);
+    active.push(run);
+  }
+  function spawnRandom(){var m=100;var x=rand(m,innerWidth-m);var y=rand(m,innerHeight-m);makeRunRandom(x,y);}
+  window._runTechGrid=spawnRandom;
+  window._runTechGridSphere=makeRunSphere;
+  function draw(now){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    ctx.lineCap="butt";ctx.lineJoin="miter";
+    for(var k=active.length-1;k>=0;k--){
+      var run=active[k];
+      var age=now-run.start;
+      if(age>run.duration){active.splice(k,1);continue;}
+      var p=age/run.duration;
+      for(var li=0;li<run.lines.length;li++){
+        var el=run.lines[li];
+        var lineFadeStart=li/run.lines.length*0.6;
+        var alpha=1;
+        if(p<0.25)alpha=p/0.25;
+        else if(p>lineFadeStart+0.45){var fp=(p-(lineFadeStart+0.45))/0.45;alpha=Math.max(0,1-fp);}
+        ctx.globalAlpha=alpha*0.95;
+        if(el.kind==="dot"){
+          ctx.fillStyle=el.color;
+          ctx.beginPath();
+          ctx.arc(el.x,el.y,el.r,0,Math.PI*2);
+          ctx.fill();
+        } else if(el.kind==="curve"){
+          ctx.strokeStyle=el.color;
+          ctx.lineWidth=el.w||1;
+          ctx.beginPath();
+          ctx.moveTo(el.pts[0].x,el.pts[0].y);
+          if(el.cp2){ctx.bezierCurveTo(el.cp.x,el.cp.y,el.cp2.x,el.cp2.y,el.pts[1].x,el.pts[1].y);}
+          else{ctx.quadraticCurveTo(el.cp.x,el.cp.y,el.pts[1].x,el.pts[1].y);}
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle=el.color;
+          ctx.lineWidth=1;
+          ctx.beginPath();
+          ctx.moveTo(el.pts[0].x,el.pts[0].y);
+          for(var pi=1;pi<el.pts.length;pi++)ctx.lineTo(el.pts[pi].x,el.pts[pi].y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  function scheduleNext(){var delay=8500+Math.random()*3000;setTimeout(function(){spawnRandom();scheduleNext();},delay);}
+  setTimeout(scheduleNext,2000);
+  function attachSphereHovers(){
+    var spheres=document.querySelectorAll(".category-sphere");
+    spheres.forEach(function(sp){
+      if(sp._techGridBound)return;
+      sp._techGridBound=true;
+      sp.addEventListener("mouseenter",function(){
+        var r=sp.getBoundingClientRect();
+        var cx=r.left+r.width/2;
+        var cy=r.top+r.height/2;
+        var rad=Math.min(r.width,r.height)/2;
+        makeRunSphere(cx,cy,rad);
+      });
+    });
+  }
+  attachSphereHovers();
+  var mo=new MutationObserver(attachSphereHovers);
+  mo.observe(document.body,{childList:true,subtree:true});
+  setTimeout(attachSphereHovers,1500);
+  setTimeout(attachSphereHovers,4000);
+  // ===== Neumorphic Button Connection System =====
+  var lastNeuBtn=null;
+  function isNeumorphic(el){
+    var sh=getComputedStyle(el).boxShadow||"";
+    var matches=sh.match(/rgb/g);
+    return matches && matches.length>=2;
+  }
+  function makeConnection(fromEl,toEl){
+    if(!fromEl||!toEl||fromEl===toEl)return;
+    var fr=fromEl.getBoundingClientRect();
+    var tr=toEl.getBoundingClientRect();
+    var fx=fr.left+fr.width/2,fy=fr.top+fr.height/2;
+    var tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;
+    var dx=tx-fx,dy=ty-fy;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<20||dist>2000)return;
+    var elements=[];
+    var bb={minX:Math.min(fx,tx),maxX:Math.max(fx,tx),minY:Math.min(fy,ty),maxY:Math.max(fy,ty)};
+    var startRadius=Math.max(fr.width,fr.height)/2+rand(8,16);
+    var dirAngle=Math.atan2(dy,dx);
+    var arcStart=dirAngle-Math.PI/2;
+    var arcLen=Math.PI/2;
+    if(Math.random()<0.5){arcStart=dirAngle+Math.PI/2;arcLen=-arcLen;}
+    var arcSegs=24;
+    var arc=[];
+    for(var i=0;i<=arcSegs;i++){var t=arcStart+(i/arcSegs)*arcLen;var ax=fx+Math.cos(t)*startRadius,ay=fy+Math.sin(t)*startRadius;arc.push({x:ax,y:ay});extendBBox(bb,ax,ay);}
+    elements.push({kind:"line",pts:arc,alpha:rand(0.35,0.55)});
+    var arcEnd=arc[arc.length-1];
+    var px=arcEnd.x,py=arcEnd.y;
+    var endRadius=Math.max(tr.width,tr.height)/2+rand(8,14);
+    var approachAngle=Math.atan2(py-ty,px-tx);
+    var apx=tx+Math.cos(approachAngle)*endRadius;
+    var apy=ty+Math.sin(approachAngle)*endRadius;
+    var seg=[{x:px,y:py}];
+    var horizontalFirst=Math.abs(apx-px)>Math.abs(apy-py);
+    if(Math.random()<0.5){
+      if(horizontalFirst){seg.push({x:apx,y:py});seg.push({x:apx,y:apy});}
+      else{seg.push({x:px,y:apy});seg.push({x:apx,y:apy});}
+    }else{
+      var midPx=(px+apx)/2,midPy=(py+apy)/2;
+      if(horizontalFirst){seg.push({x:midPx,y:py});seg.push({x:midPx,y:apy});seg.push({x:apx,y:apy});}
+      else{seg.push({x:px,y:midPy});seg.push({x:apx,y:midPy});seg.push({x:apx,y:apy});}
+    }
+    for(var k=0;k<seg.length;k++)extendBBox(bb,seg[k].x,seg[k].y);
+    var snapSeg=seg.map(function(p){return {x:sx(p.x),y:sx(p.y)};});
+    elements.push({kind:"line",pts:snapSeg,alpha:rand(0.32,0.5)});
+    for(var c=1;c<seg.length-1;c++){
+      elements.push({kind:"dot",x:Math.round(seg[c].x),y:Math.round(seg[c].y),r:rand(1.8,2.6),alpha:rand(0.5,0.7)});
+    }
+    elements.push({kind:"dot",x:Math.round(arcEnd.x),y:Math.round(arcEnd.y),r:rand(1.8,2.6),alpha:rand(0.5,0.7)});
+    elements.push({kind:"dot",x:Math.round(apx),y:Math.round(apy),r:rand(1.8,2.6),alpha:rand(0.5,0.7)});
+    var midX=(arcEnd.x+apx)/2,midY=(arcEnd.y+apy)/2;
+    var cell=Math.round(rand(18,28));
+    var cols=Math.floor(rand(1,3));
+    var rows=Math.random()<0.5?1:Math.floor(rand(1,2));
+    var gx=midX-cols*cell/2+rand(-15,15);
+    var gy=midY-rows*cell/2+rand(-15,15);
+    elements=elements.concat(buildGridBlock(gx,gy,cols,rows,cell,0.18,0.32,bb));
+    var lone=Math.floor(rand(3,6));
+    for(var ld=0;ld<lone;ld++){
+      var ldx=midX+rand(-50,50);
+      var ldy=midY+rand(-30,30);
+      extendBBox(bb,ldx,ldy);
+      elements.push({kind:"dot",x:Math.round(ldx),y:Math.round(ldy),r:rand(0.9,1.6),alpha:rand(0.3,0.45)});
+    }
+    var grad=makeGradientFn();
+    var run={lines:elements,bb:bb,grad:grad,start:performance.now(),duration:rand(4500,6500)};
+    finalizeColors(run);
+    active.push(run);
+  }
+  function attachButtonHovers(){
+    var btns=document.querySelectorAll("button, a.btn, .all-products-btn, .product-card__cta");
+    btns.forEach(function(btn){
+      if(btn._neuBound)return;
+      if(!isNeumorphic(btn))return;
+      btn._neuBound=true;
+      btn.addEventListener("mouseenter",function(){
+        if(lastNeuBtn && lastNeuBtn!==btn){
+          makeConnection(btn,lastNeuBtn);
+        }
+        lastNeuBtn=btn;
+      });
+    });
+  }
+  attachButtonHovers();
+  setTimeout(attachButtonHovers,1500);
+  setTimeout(attachButtonHovers,4000);
+  var moBtn=new MutationObserver(attachButtonHovers);
+  moBtn.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+{% schema %}
+{ "name": "Tech Grid", "settings": [], "presets": [{ "name": "Tech Grid" }] }
+{% endschema %}

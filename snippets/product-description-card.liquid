@@ -1,0 +1,159 @@
+<style>
+  .pdc { max-width:1200px; margin:1rem auto 2rem; padding:0 0.35rem; }
+  .pdc__label { display:none !important; }
+  .pdc__body { background:rgba(255,255,255,0.22) !important; backdrop-filter:blur(10px) saturate(1.3) !important; -webkit-backdrop-filter:blur(10px) saturate(1.3) !important; border-radius:1.25rem !important; border:1.5px solid rgba(255,255,255,0.5) !important; box-shadow:0 4px 24px rgba(0,0,0,0.07) !important; padding:1.5rem 1.25rem !important; font-size:20px !important; line-height:1.9 !important; color:#111 !important; position:relative !important; overflow:hidden !important; }
+  .pdc__body::before { content:''; position:absolute; top:0; left:0; width:5px; height:100%; background:linear-gradient(180deg,#ff42a1,#22d3ee); border-radius:4px 0 0 4px; }
+  .pdc__body h2, .pdc__body h3 { font-size:1.4rem !important; font-weight:700 !important; color:#ff42a1 !important; margin:2rem 0 0.6rem !important; text-align:left !important; }
+  .pdc__body h2:first-child, .pdc__body h3:first-child { margin-top:0 !important; }
+  .pdc__body p, .pdc__body li { font-size:20px !important; color:#111 !important; }
+  .pdc__body div, .pdc__body span { font-size:20px !important; }
+  .pdc__body p { margin-bottom:1.1rem !important; }
+  .pdc__body ul { list-style:none !important; padding:0 !important; margin:1rem 0 !important; }
+  .pdc__body ul li { padding-left:1.5rem !important; position:relative !important; margin-bottom:0.55rem !important; line-height:1.7 !important; }
+  .pdc__body ul li::before { content:'' !important; position:absolute !important; left:0 !important; top:0.55em !important; width:8px !important; height:8px !important; background:#6b7280 !important; border-radius:50% !important; }
+  .pdc__body strong { font-weight:400 !important; color:#111 !important; }
+  .pdc__body table td:first-child strong { color:#ff42a1 !important; font-weight:400 !important; }
+  .pdc__body ul li strong, .pdc__body ul li b { color:#ff42a1 !important; font-weight:600 !important; }
+  #pdc-desc table td:first-child strong { color:#ff42a1 !important; font-weight:400 !important; }
+  #pdc-desc table td { padding:0.3rem 1.25rem 0.3rem 0 !important; vertical-align:top !important; }
+  #pdc-desc table td:last-child { padding-right:0 !important; }
+  .pdc__body .pdc__badges { display:grid !important; grid-template-columns:repeat(2,1fr) !important; gap:0.5rem !important; }
+  .pdc__body .pdc-badge { display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:flex-start !important; gap:0.35rem !important; font-weight:300 !important; color:#22d3ee !important; padding:0.4rem 0.2rem !important; font-size:0.83rem !important; text-align:center !important; }
+  .pdc__body .pdc-badge span { color:#22d3ee !important; font-size:0.8rem !important; line-height:1.3 !important; white-space:normal !important; text-align:center !important; text-transform:uppercase !important; }
+  .pdc__body .pdc-badge svg, .pdc__body .pdc-badge path, .pdc__body .pdc-badge circle { stroke:#22d3ee !important; color:#22d3ee !important; }
+  .pdc-badge__icon { width:35px !important; height:35px !important; stroke:#22d3ee !important; fill:none !important; flex-shrink:0 !important; padding:0 !important; margin:0 !important; }
+  .pdc__body .pdc-badge .pdc-badge-break { display:none; }
+  @media (max-width:1024px) { .pdc__body .pdc-badge .pdc-badge-break { display:inline; } }
+  .pdc__divider { display:block !important; border:none !important; border-top:2.5px solid rgba(255,66,161,0.25) !important; margin:1.25rem 0 1.5rem !important; width:100% !important; box-sizing:border-box !important; }
+  /* Description text */
+  #pdc-desc { color:#222 !important; font-size:15px !important; line-height:1.8 !important; font-family:'Segoe UI',system-ui,sans-serif !important; }
+  #pdc-desc ul, #pdc-desc ol { font-size:1em !important; }
+  #pdc-desc ul li, #pdc-desc ol li { font-size:1em !important; }
+  #pdc-desc p { color:#222 !important; margin-bottom:1rem !important; }
+  #pdc-desc strong, #pdc-desc b { font-weight:400 !important; color:#222 !important; }
+  #pdc-desc li strong, #pdc-desc li b { color:#ff42a1 !important; }
+  #pdc-desc p:first-of-type { color:#222 !important; }
+  #pdc-desc p:first-of-type strong, #pdc-desc p:first-of-type b { color:#222 !important; }
+  #pdc-desc ul, #pdc-desc ol { padding-left:0 !important; margin:0.5rem 0 1.1rem !important; }
+  #pdc-desc li { color:#222 !important; margin-bottom:0.6rem !important; line-height:1.75 !important; }
+  #pdc-desc li::marker { color:#6b7280 !important; }
+  #pdc-desc ol { list-style:none !important; padding-left:0 !important; }
+  #pdc-desc ol li { padding-left:1.5rem !important; position:relative !important; }
+  #pdc-desc ol li::before { content:'' !important; position:absolute !important; left:0 !important; top:0.55em !important; width:8px !important; height:8px !important; background:#6b7280 !important; border-radius:50% !important; }
+  #pdc-desc hr { border:none !important; border-top:2px solid #e2e8f0 !important; margin:1.25rem 0 !important; }
+  #pdc-desc h2, #pdc-desc h3, #pdc-desc h4 { font-size:1.25rem !important; font-weight:700 !important; color:#ff42a1 !important; margin:1.75rem 0 0.6rem !important; letter-spacing:normal !important; text-align:left !important; text-transform:capitalize !important; display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; }
+  #pdc-desc h2 strong, #pdc-desc h3 strong, #pdc-desc h4 strong, #pdc-desc h2 b, #pdc-desc h3 b, #pdc-desc h4 b { font-weight:700 !important; font-size:1.25rem !important; color:#ff42a1 !important; }
+  #pdc-desc h2:first-child, #pdc-desc h3:first-child, #pdc-desc h4:first-child { margin-top:1.75rem !important; }
+  @media (max-width:767px) {
+    #pdc-desc { padding-top:1.25rem !important; font-size:13px !important; }
+    #pdc-desc h2, #pdc-desc h3, #pdc-desc h4 { font-size:1.2rem !important; font-weight:500 !important; text-align:left !important; }
+    .pdc__body { overflow:visible !important; }
+    .pdc__body::before { display:none !important; }
+    .pdc__divider { display:none !important; }
+    .pdc__body h2, .pdc__body h3 { font-size:1.3rem !important; font-weight:500 !important; }
+    .pdc__body .pdc__badges { display:grid !important; grid-template-columns:repeat(2,1fr) !important; gap:0.5rem !important; }
+    .pdc__body .pdc-badge { font-size:0.75rem !important; gap:0.3rem !important; padding:0.4rem 0.1rem !important; flex-direction:column !important; align-items:center !important; justify-content:flex-start !important; color:#22d3ee !important; text-align:center !important; }
+    .pdc__body .pdc-badge span { font-size:0.75rem !important; white-space:normal !important; line-height:1.3 !important; text-align:center !important; color:#22d3ee !important; }
+    .pdc-badge__icon { width:31px !important; height:31px !important; }
+    .pdc__body ul li::before { display:none !important; }
+    .pdc__body ul li { padding-left:0 !important; }
+    #pdc-desc ul, #pdc-desc ol { padding-left:0 !important; margin-left:0 !important; }
+    #pdc-desc li { list-style:none !important; padding-left:0 !important; }
+    #pdc-desc li::marker { color:transparent !important; font-size:0 !important; }
+  }
+  @media (min-width:768px) {
+    .pdc { padding:0 1.5rem; margin-top:2.5rem !important; }
+    .pdc__body { padding:2.5rem 3rem !important; }
+    .pdc__body p, .pdc__body li { color:#111 !important; }
+    .pdc__body h2, .pdc__body h3 { font-size:1.5rem !important; }
+    .pdc__body .pdc__badges { display:grid !important; gap:0.75rem !important; grid-template-columns:repeat(4,1fr) !important; width:100% !important; box-sizing:border-box !important; padding:0 !important; margin:0 0 0.25rem !important; }
+    .pdc__body .pdc-badge { font-size:0.85rem !important; flex-direction:column !important; align-items:center !important; text-align:center !important; }
+    .pdc__body .pdc-badge span { font-size:0.85rem !important; text-align:center !important; }
+    .pdc-badge__icon { width:37px !important; height:37px !important; }
+    #pdc-desc { font-size:16px !important; }
+    #pdc-desc h2, #pdc-desc h3, #pdc-desc h4 { font-size:1.35rem !important; }
+  }
+</style>
+
+<div class="pdc" style="margin-top:2.5rem!important;padding-top:0!important;">
+  <div class="pdc__body">
+
+    <h2>— About This Product</h2>
+
+    <div id="pdc-desc">
+      {{ product.description }}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function() {
+    var desc = document.getElementById('pdc-desc');
+    if (!desc) return;
+
+    // Remove redundant heading at top of description
+    var descFirstHeading = desc.querySelector('h1,h2,h3,h4,h5,h6');
+    if (descFirstHeading) descFirstHeading.remove();
+
+    // Split at first <hr>; discard everything between first and last <hr>; specs = content after last <hr>
+    var allHrs = desc.querySelectorAll('hr');
+    if (allHrs.length) {
+      var firstHr = allHrs[0];
+      var lastHr  = allHrs[allHrs.length - 1];
+
+      // Collect nodes after the last <hr> — these become the specs content
+      var afterNodes = [];
+      var node = lastHr.nextSibling;
+      while (node) { afterNodes.push(node); node = node.nextSibling; }
+
+      // Remove everything from firstHr to end of #pdc-desc (middle section + last hr)
+      var toRemove = [];
+      node = firstHr;
+      while (node) { toRemove.push(node); node = node.nextSibling; }
+      toRemove.forEach(function(r) { r.remove(); });
+
+      // Build and insert divider + specs section after #pdc-desc
+      var divider = document.createElement('hr');
+      divider.className = 'pdc__divider';
+      var specsTitle = document.createElement('h2');
+      specsTitle.textContent = '— Specifications';
+      var specsContent = document.createElement('div');
+      afterNodes.forEach(function(n) { specsContent.appendChild(n); });
+      var specsFirstHeading = specsContent.querySelector('h1,h2,h3,h4,h5,h6');
+      if (specsFirstHeading) specsFirstHeading.remove();
+
+      var parent = desc.parentNode;
+      var anchor = desc.nextSibling;
+      parent.insertBefore(divider, anchor);
+      parent.insertBefore(specsTitle, divider.nextSibling);
+      parent.insertBefore(specsContent, specsTitle.nextSibling);
+    }
+
+    // Force first paragraph to normal text color regardless of CSS cascade
+    function fixDescP() {
+      var d = document.getElementById('pdc-desc');
+      if (!d) return;
+      var ps = d.querySelectorAll('p');
+      for (var i = 0; i < ps.length; i++) {
+        ps[i].style.setProperty('color', '#333', 'important');
+        // Also fix any inline-colored spans/fonts inside paragraphs
+        var kids = ps[i].querySelectorAll('span, font');
+        for (var j = 0; j < kids.length; j++) {
+          kids[j].style.setProperty('color', '#333', 'important');
+        }
+      }
+    }
+    fixDescP();
+    setTimeout(fixDescP, 0);
+    window.addEventListener('load', fixDescP);
+  })();
+</script>
+
+{%- comment -%}Late-loaded style wins source-order over anything injected earlier{%- endcomment -%}
+<style>
+  html body section.product-main .pdc .pdc__body #pdc-desc p,
+  html body section.product-main .pdc .pdc__body #pdc-desc > p {
+    color: #333 !important;
+  }
+</style>

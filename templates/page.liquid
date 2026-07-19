@@ -1,0 +1,97 @@
+{{ page.content }}
+{% if page.handle == 'faq' or page.handle == 'return-policy' %}
+<script>document.querySelectorAll('.wrap .hero').forEach(function(el){ el.style.setProperty('background','none','important'); el.style.setProperty('background-image','none','important'); el.style.setProperty('border-radius','0','important'); });</script>
+{% endif %}
+{% if page.handle contains 'shipping' %}
+<style>
+h1 { text-align: center !important; }
+.toylvia-back-wrapper { padding-bottom: 27px !important; }
+.hero p { letter-spacing: -0.03em !important; max-width: 700px !important; }
+</style>
+<script>document.querySelectorAll('.wrap .hero').forEach(function(el){el.style.setProperty('padding-top','24px','important');});</script>
+{% endif %}
+{% if page.handle == 'contact' %}
+<style>
+.contact-hero__title { text-align: center !important; }
+h1.contact-hero__title { text-align: center !important; }
+.toylvia-back-wrapper { padding-bottom: 27px !important; }
+.hero p { letter-spacing: -0.02em !important; }
+</style>
+<script>
+document.querySelectorAll('.wrap .hero').forEach(function(el){el.style.setProperty('padding-top','24px','important');});
+document.querySelectorAll('.submit-btn').forEach(function(btn){
+  btn.style.setProperty('background','#ff3ea5','important');
+  btn.style.setProperty('color','#fff','important');
+  btn.style.setProperty('border','none','important');
+  btn.addEventListener('mouseenter',function(){this.style.setProperty('background','#e0358e','important');});
+  btn.addEventListener('mouseleave',function(){this.style.setProperty('background','#ff3ea5','important');});
+});
+</script>
+{% endif %}
+{% if page.handle == 'return-policy' %}
+<style>.toylvia-back-wrapper { padding-bottom: 27px !important; }</style>
+<script>document.querySelectorAll('.wrap .hero').forEach(function(el){el.style.setProperty('padding-top','24px','important');});</script>
+{% endif %}
+{% if page.handle == 'faq' %}
+<script>
+document.querySelectorAll('.wrap .hero').forEach(function(el){el.style.setProperty('padding-top','24px','important');});
+(function(){
+  var firstCat = document.querySelector('.faq-grid .cat');
+  if (!firstCat) return;
+  if (firstCat.querySelector('.cat-head')) return;
+  var head = document.createElement('div');
+  head.className = 'cat-head';
+  head.innerHTML = '<div class="cat-icon"><svg viewbox="0 0 24 24"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div><h2>Shipping &amp; Delivery</h2>';
+  firstCat.insertBefore(head, firstCat.firstChild);
+})();
+</script>
+<style>
+.toylvia-back-wrapper { padding-bottom: 27px !important; }
+.hero { padding-top: 24px !important; }
+body::before { opacity: 0 !important; }
+.site-footer { display: none !important; }
+.site-header a, .site-header__nav-link, .nav-dropdown__link,
+.mobile-nav__sub-link { font-weight: 400 !important; }
+.mobile-nav__link { font-weight: 600 !important; }
+.mobile-nav__label { font-weight: 700 !important; }
+.newsletter__title, .newsletter__subtitle, .newsletter__form { display: none !important; }
+.newsletter { padding: 60px 2rem !important; margin-top: -48px !important; border: none !important; background: transparent !important; }
+.newsletter__socials { gap: 20px !important; margin-bottom: 0 !important; }
+.newsletter__social-link { width: 68px !important; height: 68px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+.newsletter__social-link svg { width: 36px !important; height: 36px !important; }
+@media (max-width: 767px) {
+  .faq-grid { grid-template-columns: 1fr !important; }
+  .cat { padding: 24px !important; }
+  .hero { padding: 60px 0 40px !important; }
+  .newsletter { padding: 60px 1.5rem !important; margin-top: -48px !important; }
+  .newsletter__social-link { width: 56px !important; height: 56px !important; }
+  .newsletter__social-link svg { width: 28px !important; height: 28px !important; }
+  .newsletter__socials { gap: 12px !important; }
+}
+</style>
+{% endif %}
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if(!els.length) return;
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+    },{threshold:0.1});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('visible'); }); }
+})();
+document.querySelectorAll('.back-btn:not([href])').forEach(function(b){b.setAttribute('href','/');});
+{% assign _h = page.handle %}
+{% if _h == 'contact' or _h == 'faq' or _h == 'return-policy' or _h == '🚚-toylvia-shipping-policy' %}
+document.querySelectorAll('[style]').forEach(function(el){
+  if(el.id === 'tlv-diag') return;
+  var raw = el.getAttribute('style') || '';
+  if(raw.indexOf('gradient') !== -1){
+    el.style.removeProperty('background');
+    el.style.removeProperty('background-image');
+    el.style.removeProperty('border-radius');
+  }
+});
+{% endif %}
+</script>

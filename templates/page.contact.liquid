@@ -1,0 +1,37 @@
+<style>
+.hero p, .wrap .hero p { font-size: 14px !important; max-width: 620px !important; margin-left: auto !important; margin-right: auto !important; }
+</style>
+{{  page.content }}
+<script>
+(function(){
+  function styleSubmitBtn(){
+    document.querySelectorAll('.submit-btn').forEach(function(btn){
+      btn.style.setProperty('background','#ff3ea5','important');
+      btn.style.setProperty('color','#fff','important');
+      btn.style.setProperty('border-color','#ff3ea5','important');
+      if(!btn._pinkBound){
+        btn._pinkBound=true;
+        btn.addEventListener('mouseenter',function(){this.style.setProperty('background','#e0358e','important');});
+        btn.addEventListener('mouseleave',function(){this.style.setProperty('background','#ff3ea5','important');});
+      }
+    });
+  }
+  styleSubmitBtn();
+  document.addEventListener('DOMContentLoaded', styleSubmitBtn);
+})();
+</script>
+<script>
+document.querySelectorAll('.wrap .hero').forEach(function(el){
+  el.style.setProperty('padding-top','24px','important');
+});
+(function(){
+  function stripAiClass() {
+    document.querySelectorAll('p.ai-style-change-1').forEach(function(p){
+      p.classList.remove('ai-style-change-1');
+    });
+  }
+  stripAiClass();
+  var obs = new MutationObserver(stripAiClass);
+  obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script>

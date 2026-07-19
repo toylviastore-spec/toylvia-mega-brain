@@ -1,0 +1,505 @@
+<header class="site-header">
+  <div class="site-header__inner">
+
+    <a href="{{ routes.root_url }}" class="site-header__logo">
+      {% if section.settings.logo %}
+        <img src="{{ section.settings.logo | image_url: width: 300, format: 'webp' }}" alt="{{ shop.name }}" height="44">
+      {% else %}
+        <span style="font-size:1.8rem;font-weight:700;letter-spacing:0.06em;color:hsl(var(--foreground))">TOYLVIA</span>
+      {% endif %}
+    </a>
+
+    <nav class="site-header__nav">
+      <a href="{{ routes.root_url }}" class="site-header__nav-link">HOME</a>
+
+      <div class="nav-dropdown">
+        <a href="/#clg-hero" class="site-header__nav-link" id="nav-categories-link">CATEGORIES <span style="font-size:10px">▾</span></a>
+        <div class="nav-dropdown__menu">
+          <a href="/collections/sprunki-plush" class="nav-dropdown__link">Sprunki Plush</a>
+          <a href="/collections/building-blocks" class="nav-dropdown__link">Building</a>
+          <a href="/collections/collectibles" class="nav-dropdown__link">Collectibles</a>
+          <a href="/collections/vehicles" class="nav-dropdown__link">Vehicles</a>
+          <a href="/collections/toy-blasters" class="nav-dropdown__link">Blasters</a>
+          <a href="/collections/plush-toys" class="nav-dropdown__link">Plush</a>
+          <a href="/collections/puzzles-iq" class="nav-dropdown__link">Puzzles</a>
+        </div>
+      </div>
+
+      <div class="nav-dropdown">
+        <a href="#" class="site-header__nav-link">SUPPORT <span style="font-size:10px">▾</span></a>
+        <div class="nav-dropdown__menu">
+          <a href="/pages/faq" class="nav-dropdown__link">FAQ</a>
+          <a href="/pages/contact" class="nav-dropdown__link">Contact Us</a>
+          <a href="/pages/return-policy" class="nav-dropdown__link">Refunds & Returns</a>
+          <a href="/pages/🚚-toylvia-shipping-policy" class="nav-dropdown__link">Shipping Policy</a>
+          <a href="/blogs/news" class="nav-dropdown__link">Blog</a>
+        </div>
+      </div>
+      <a href="/pages/about-us" class="site-header__nav-link">ABOUT US</a>
+    </nav>
+
+    <div class="site-header__actions" style="gap:3px;">
+
+      <button type="button" class="icon-btn" data-toylvia-auth-open data-account-btn aria-label="Account">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+
+      <button class="icon-btn" onclick="toggleSearch()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+
+      <div style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-left:2px;" data-cart-open>
+        <button class="icon-btn" style="position:relative;pointer-events:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span data-cart-count style="display:{% if cart.item_count > 0 %}flex{% else %}none{% endif %};position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:#ff42a1;color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">{{ cart.item_count }}</span>
+        </button>
+        <span data-cart-price style="display:{% if cart.item_count > 0 %}inline{% else %}none{% endif %};font-size:15px;font-weight:700;color:#ff42a1;">{{ cart.total_price | money }}</span>
+      </div>
+
+    </div>
+      <button class="hamburger-btn icon-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false" id="hamburger-btn" style="margin-left:8px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+  </div>
+</header>
+
+<div class="mobile-nav-overlay" id="mobile-nav-overlay" onclick="closeMobileMenu()"></div>
+<nav class="mobile-nav" id="mobile-nav" aria-hidden="true">
+  <div class="mobile-nav__header">
+    <span class="mobile-nav__title">Menu</span>
+    <button class="icon-btn" onclick="closeMobileMenu()" aria-label="Close menu">✕</button>
+  </div>
+  <ul class="mobile-nav__list">
+    <li><a href="{{ routes.root_url }}" class="mobile-nav__link">HOME</a></li>
+    <li class="mobile-nav__group">
+      <span class="mobile-nav__label">CATEGORIES</span>
+      <ul class="mobile-nav__sub">
+        <li><a href="/collections/sprunki-plush" class="mobile-nav__sub-link">Sprunki Plush</a></li>
+        <li><a href="/collections/building-blocks" class="mobile-nav__sub-link">Building</a></li>
+        <li><a href="/collections/collectibles" class="mobile-nav__sub-link">Collectibles</a></li>
+        <li><a href="/collections/vehicles" class="mobile-nav__sub-link">Vehicles</a></li>
+        <li><a href="/collections/toy-blasters" class="mobile-nav__sub-link">Blasters</a></li>
+        <li><a href="/collections/plush-toys" class="mobile-nav__sub-link">Plush</a></li>
+        <li><a href="/collections/puzzles-iq" class="mobile-nav__sub-link">Puzzles</a></li>
+      </ul>
+    </li>
+    <li class="mobile-nav__group">
+      <span class="mobile-nav__label">SUPPORT</span>
+      <ul class="mobile-nav__sub">
+        <li><a href="/pages/faq" class="mobile-nav__sub-link">FAQ</a></li>
+        <li><a href="/pages/contact" class="mobile-nav__sub-link">Contact Us</a></li>
+        <li><a href="/pages/return-policy" class="mobile-nav__sub-link">Refunds & Returns</a></li>
+        <li><a href="/pages/🚚-toylvia-shipping-policy" class="mobile-nav__sub-link">Shipping Policy</a></li>
+        <li><a href="/blogs/news" class="mobile-nav__sub-link">Blog</a></li>
+      </ul>
+    </li>
+    <li><a href="/pages/about-us" class="mobile-nav__link">ABOUT US</a></li>
+  </ul>
+</nav>
+<div id="search-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;justify-content:center;align-items:flex-start;padding-top:80px;">
+  <div style="background:#fff;width:100%;max-width:860px;border-radius:12px;padding:1.5rem;margin:0 1rem;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <div style="display:flex;align-items:center;gap:0.75rem;border:2px solid #e5e7eb;border-radius:8px;padding:0.5rem 1rem;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="search-input" type="text" placeholder="Search products..." autocomplete="off" style="border:none;outline:none;width:100%;font-size:16px;background:transparent;" oninput="handleSearch(this.value)">
+      <button onclick="closeSearch()" style="background:none;border:none;cursor:pointer;padding:0;color:#999;font-size:20px;line-height:1;">X</button>
+    </div>
+    <div id="search-results" style="margin-top:0.75rem;max-height:400px;overflow-y:auto;"></div>
+  </div>
+</div>
+<style>
+#search-overlay.active{display:flex!important}
+html body .site-header__nav {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  flex: none !important;
+  gap: 0 !important;
+}
+html body .site-header__nav-link,
+html body .nav-dropdown > a.site-header__nav-link {
+  padding: 8px 10px !important;
+}
+@media (min-width: 769px) {
+  html body .site-header__inner {
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    padding: 0 32px !important;
+  }
+}
+.site-header__nav > a,
+.site-header__nav > .nav-dropdown { transition: filter 0.54s ease-in-out 0.05s, opacity 0.54s ease-in-out 0.05s; }
+.site-header__nav:hover > a,
+.site-header__nav:hover > .nav-dropdown { filter: blur(1.5px); opacity: 0.35; }
+.site-header__nav:hover > a:hover,
+.site-header__nav:hover > .nav-dropdown:hover { filter: none; opacity: 1; }
+#search-results .sri{display:flex;align-items:center;gap:1rem;padding:0.75rem;border-radius:8px;cursor:pointer;text-decoration:none;color:inherit}
+#search-results .sri:hover{background:#f5f5f5}
+#search-results .sri img{width:52px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0}
+#search-results .sri-info{flex:1;min-width:0}
+#search-results .sri-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#search-results .sri-price{font-size:13px;color:#888;margin-top:2px}
+#search-results .sri-msg{text-align:center;padding:1.5rem;color:#aaa;font-size:14px}
+
+@media (max-width: 768px) {
+  .site-header__nav { display: none !important; }
+  .hamburger-btn { display: flex !important; }
+}
+@media (min-width: 769px) {
+  .hamburger-btn { display: none !important; }
+  .mobile-nav, .mobile-nav-overlay { display: none !important; }
+}
+.mobile-nav-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.32);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9998;
+}
+.mobile-nav-overlay.active { display: block; }
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100%;
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: url(#tlv-gbf) blur(18px) saturate(1.5) brightness(1.05);
+  -webkit-backdrop-filter: url(#tlv-gbf) blur(18px) saturate(1.5) brightness(1.05);
+  z-index: 9999;
+  transform: translateX(-100%);
+  transition: transform 0.32s cubic-bezier(0.33,1,0.68,1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: 6px 0 44px rgba(0,0,0,0.14), inset -1px 0 0 rgba(255,255,255,0.65);
+  padding-bottom: 2rem;
+}
+.mobile-nav.active { transform: translateX(0); }
+.mobile-nav__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  position: relative;
+  background: linear-gradient(90deg, rgba(255,66,161,0.08) 0%, rgba(0,194,224,0.06) 55%, rgba(255,212,0,0.07) 100%);
+}
+.mobile-nav__header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, #ff42a1 0%, #9a55c3 35%, #00c2e0 65%, #ffd400 100%);
+  opacity: 0.55;
+}
+.mobile-nav__title { font-weight: 700; font-size: 16px; }
+.mobile-nav__list { list-style: none; margin: 0; padding: 0.5rem 0; }
+.mobile-nav__list > li { border-bottom: 1px solid rgba(0,0,0,0.05); }
+.mobile-nav__link {
+  display: block;
+  padding: 0.9rem 1.25rem;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  color: #333;
+  letter-spacing: 0.5px;
+}
+.mobile-nav__link:hover { color: #ff2a6d; background: rgba(255,42,109,0.05); }
+.mobile-nav__label {
+  display: block;
+  padding: 0.9rem 1.25rem 0.4rem;
+  font-weight: 700;
+  font-size: 13px;
+  color: #999;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.mobile-nav__sub { list-style: none; margin: 0; padding: 0 0 0.5rem 0; }
+.mobile-nav__sub-link {
+  display: block;
+  padding: 0.6rem 1.25rem 0.6rem 2rem;
+  font-size: 14px;
+  text-decoration: none;
+  color: #444;
+}
+.mobile-nav__sub-link:hover { color: #ff2a6d; background: rgba(255,42,109,0.05); }
+
+/* ── Text contrast: white + shadow so readable on any background ── */
+html body .site-header .site-header__nav-link,
+html body .site-header .site-header__logo span,
+html body .site-header .icon-btn,
+html body .site-header .hamburger-btn {
+  color: #2a2a2a !important;
+  text-shadow: none !important;
+  text-decoration: none !important;
+}
+html body .site-header .icon-btn svg,
+html body .site-header .hamburger-btn svg {
+  stroke: #2a2a2a !important;
+  filter: none !important;
+}
+
+html body .site-header .site-header__nav-link:hover { color: #ff3ea5 !important; text-decoration: none !important; background: transparent !important; text-shadow: 1px 2px 6px rgba(0,0,0,0.55) !important; }
+html body .site-header .icon-btn:hover { color: #fff !important; }
+html body .site-header .icon-btn:hover svg { stroke: #fff !important; filter: drop-shadow(1px 2px 6px rgba(0,0,0,0.55)) !important; }
+html body .site-header .hamburger-btn:hover { color: #fff !important; }
+html body .site-header .hamburger-btn:hover svg { stroke: #fff !important; filter: drop-shadow(1px 2px 6px rgba(0,0,0,0.55)) !important; }
+html body .site-header .nav-dropdown__link { color: #2a2a2a !important; text-shadow: none !important; }
+html body .site-header .nav-dropdown__link:hover { color: #ff3ea5 !important; }
+.tlv-gb-hover { transition: background 0.2s ease; }
+html body .site-header:hover .tlv-gb-hover { background: transparent !important; }
+html body .site-header,
+html body header.site-header,
+html body .site-header__inner,
+html body .site-header__nav,
+html body .tlv-gb-wrap,
+html body .tlv-gb-face,
+html body .tlv-gb-bend,
+html body .tlv-gb-edge,
+html body .announcement-bar {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-image: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  text-stroke: 0 !important;
+}
+html body .site-header::before,
+html body .site-header::after,
+html body header.site-header::before,
+html body header.site-header::after,
+html body .site-header__inner::before,
+html body .site-header__inner::after {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+  content: none !important;
+}
+html body .site-header .site-header__nav,
+html body .site-header .site-header__inner {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+</style>
+<script>
+(function(){
+  var header = document.querySelector('header.site-header, .site-header');
+  if(!header) return;
+
+  // Move announcement bar into the header so it stays fixed with it
+  var annBar = document.querySelector('.announcement-bar');
+  if(annBar && !header.contains(annBar)){
+    header.insertBefore(annBar, header.firstChild);
+    annBar.style.setProperty('position','relative','important');
+    annBar.style.setProperty('z-index','4','important');
+  }
+
+  // Lighter SVG filter for dropdown distortion
+  if(!document.getElementById('tlv-ddf')){
+    var ns0=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    ns0.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+    ns0.setAttribute('aria-hidden','true');
+    var f0=document.createElementNS('http://www.w3.org/2000/svg','filter');
+    f0.setAttribute('id','tlv-ddf'); f0.setAttribute('x','-8%'); f0.setAttribute('y','-8%');
+    f0.setAttribute('width','116%'); f0.setAttribute('height','116%');
+    var t0=document.createElementNS('http://www.w3.org/2000/svg','feTurbulence');
+    t0.setAttribute('type','fractalNoise'); t0.setAttribute('baseFrequency','0.003 0.007');
+    t0.setAttribute('numOctaves','1'); t0.setAttribute('result','t');
+    var d0=document.createElementNS('http://www.w3.org/2000/svg','feDisplacementMap');
+    d0.setAttribute('in','SourceGraphic'); d0.setAttribute('in2','t');
+    d0.setAttribute('scale','60'); d0.setAttribute('xChannelSelector','R'); d0.setAttribute('yChannelSelector','G');
+    f0.appendChild(t0); f0.appendChild(d0); ns0.appendChild(f0);
+    document.body.appendChild(ns0);
+  }
+
+  // SVG turbulence filter — liquid glass refraction/distortion
+  if(!document.getElementById('tlv-gbf')){
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');
+    svg.setAttribute('aria-hidden','true');
+    var filter = document.createElementNS(ns,'filter');
+    filter.setAttribute('id','tlv-gbf');
+    filter.setAttribute('x','-8%'); filter.setAttribute('y','-30%');
+    filter.setAttribute('width','116%'); filter.setAttribute('height','160%');
+    var turb = document.createElementNS(ns,'feTurbulence');
+    turb.setAttribute('type','turbulence');
+    turb.setAttribute('baseFrequency','0.003 0.002');
+    turb.setAttribute('numOctaves','4');
+    turb.setAttribute('result','t');
+    var disp = document.createElementNS(ns,'feDisplacementMap');
+    disp.setAttribute('in','SourceGraphic'); disp.setAttribute('in2','t');
+    disp.setAttribute('scale','140');
+    disp.setAttribute('xChannelSelector','R'); disp.setAttribute('yChannelSelector','G');
+    filter.appendChild(turb); filter.appendChild(disp);
+    svg.appendChild(filter);
+    document.body.appendChild(svg);
+  }
+
+  // Glass wrapper clips the displacement effect without hiding desktop dropdowns
+  var wrap = header.querySelector('.tlv-gb-wrap');
+  var bend = header.querySelector('.tlv-gb-bend');
+  var face = header.querySelector('.tlv-gb-face');
+  var edge = header.querySelector('.tlv-gb-edge');
+  var hov  = header.querySelector('.tlv-gb-hover');
+  if(!wrap){
+    wrap = document.createElement('div');
+    wrap.className = 'tlv-gb-wrap';
+    bend = document.createElement('div'); bend.className = 'tlv-gb-bend';
+    face = document.createElement('div'); face.className = 'tlv-gb-face';
+    edge = document.createElement('div'); edge.className = 'tlv-gb-edge';
+    hov  = document.createElement('div'); hov.className  = 'tlv-gb-hover';
+    wrap.appendChild(bend); wrap.appendChild(face); wrap.appendChild(edge); wrap.appendChild(hov);
+    var inn = header.querySelector('.site-header__inner');
+    header.insertBefore(wrap, inn || null);
+  }
+
+  function apply(){
+    header.style.setProperty('position','fixed','important');
+    header.style.setProperty('top','0','important');
+    header.style.setProperty('left','0','important');
+    header.style.setProperty('right','0','important');
+    header.style.setProperty('width','100%','important');
+    header.style.setProperty('z-index','9997','important');
+    header.style.setProperty('background','transparent','important');
+    var inn = header.querySelector('.site-header__inner');
+    if(inn){ inn.style.setProperty('position','relative','important'); inn.style.setProperty('z-index','3','important'); }
+
+    // Zero out header padding so announcement bar sits flush on all sides
+    header.style.setProperty('padding','0','important');
+    if(annBar) annBar.style.setProperty('width','100%','important');
+    var annH = annBar ? annBar.offsetHeight : 0;
+    // Wrapper clips displaced pixels — sits below announcement bar, doesn't block dropdowns
+    wrap.style.cssText = 'position:absolute;top:'+annH+'px;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:0;';
+
+    // Safari/iOS ignores backdrop-filter when it contains url() — set -webkit- separately without url()
+    bend.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;mask-image:linear-gradient(to bottom,black 60%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 60%,transparent 100%);';
+    bend.style.backdropFilter = 'url(#tlv-gbf) blur(3.3px) saturate(1.3) brightness(1.04)';
+    bend.style.webkitBackdropFilter = 'blur(8px) saturate(1.3) brightness(1.04)';
+    header.querySelectorAll('.nav-dropdown__menu').forEach(function(dd){
+      dd.style.setProperty('background','transparent','important');
+      dd.style.setProperty('backdrop-filter','none','important');
+      dd.style.setProperty('-webkit-backdrop-filter','none','important');
+      dd.style.setProperty('overflow','visible','important');
+      dd.style.setProperty('border','none','important');
+      dd.style.setProperty('box-shadow','none','important');
+      var g = dd.querySelector('.tlv-dd-g');
+      if(g) g.remove();
+      dd.style.setProperty('overflow','hidden','important');
+      if(!dd.querySelector('.tlv-dd-g')){
+        var g = document.createElement('div');
+        g.className = 'tlv-dd-g';
+        g.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);background:rgba(255,255,255,0.92);border-radius:inherit;';
+        dd.insertBefore(g, dd.firstChild);
+      }
+      dd.querySelectorAll('.nav-dropdown__link').forEach(function(l){
+        l.style.setProperty('position','relative','important');
+        l.style.setProperty('z-index','1','important');
+      });
+    });
+    face.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(255,255,255,0.26);mask-image:linear-gradient(to bottom,black 50%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 50%,transparent 100%);';
+    edge.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;transition:box-shadow 0.25s ease;';
+    if(hov) hov.style.cssText = 'position:absolute;inset:0;z-index:3;pointer-events:none;background:transparent;';
+    var diagEl = header.querySelector('#tlv-diag');
+    if(diagEl){
+      diagEl.style.setProperty('background','linear-gradient(to right, #ff42a1 0%, rgba(255,120,200,0.4) 18%, rgba(255,255,255,0.03) 32%, #00c2e0 52%, #7b2ff7 72%, #ffd400 90%, transparent 100%)','important');
+      diagEl.style.setProperty('opacity','0.18','important');
+      diagEl.style.setProperty('filter','blur(28px)','important');
+    }
+  }
+
+  if(!header.querySelector('#tlv-diag')){
+    var diag = document.createElement('div');
+    diag.id = 'tlv-diag';
+    diag.style.setProperty('position','absolute','important');
+    diag.style.setProperty('inset','0','important');
+    diag.style.setProperty('z-index','0','important');
+    diag.style.setProperty('pointer-events','none','important');
+    diag.style.setProperty('background','linear-gradient(to right, #ff42a1 0%, rgba(255,120,200,0.4) 18%, rgba(255,255,255,0.03) 32%, #00c2e0 52%, #7b2ff7 72%, #ffd400 90%, transparent 100%)','important');
+    diag.style.setProperty('opacity','0.18','important');
+    diag.style.setProperty('filter','blur(28px)','important');
+    var wrapEl = header.querySelector('.tlv-gb-wrap');
+    header.insertBefore(diag, wrapEl);
+  }
+
+  apply();
+
+  if(!header._hoverBound){
+    header._hoverBound = true;
+    var edgeOff  = 'none';
+    var edgeOn   = 'none';
+    header.addEventListener('mouseenter', function(){ edge.style.setProperty('box-shadow', edgeOn,  'important'); });
+    header.addEventListener('mouseleave', function(){ edge.style.setProperty('box-shadow', edgeOff, 'important'); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    apply();
+    var m = document.getElementById('MainContent')||document.querySelector('.toylvia-main');
+    if(m) m.style.setProperty('padding-top', header.offsetHeight+'px', 'important');
+  });
+})();
+</script>
+<script>
+var _st=null;
+function toggleSearch(){var o=document.getElementById('search-overlay');if(o.classList.contains('active')){closeSearch();}else{o.classList.add('active');o.style.display='flex';setTimeout(function(){document.getElementById('search-input').focus();},50);}}
+function closeSearch(){var o=document.getElementById('search-overlay');o.classList.remove('active');o.style.display='none';document.getElementById('search-input').value='';document.getElementById('search-results').innerHTML='';}
+document.getElementById('search-overlay').addEventListener('click',function(e){if(e.target===this)closeSearch();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSearch();});
+function handleSearch(q){clearTimeout(_st);var r=document.getElementById('search-results');if(!q||q.trim().length<3){r.innerHTML='';return;}r.innerHTML='<div class="sri-msg">Searching...</div>';_st=setTimeout(function(){doSearch(q.trim());},220);}
+function doSearch(q){var r=document.getElementById('search-results');fetch('/search/suggest.json?q='+encodeURIComponent(q)+'&resources[type]=product&resources[limit]=8').then(function(x){return x.json();}).then(function(d){var p=(d.resources&&d.resources.results&&d.resources.results.products)||[];if(!p.length){r.innerHTML='<div class="sri-msg">No results for “'+q+'”</div>';return;}var h='';p.forEach(function(i){var price=i.price?'$'+(parseFloat(i.price)).toFixed(2):'';var img=i.featured_image&&i.featured_image.url?i.featured_image.url.replace(/.(jpg|png|gif|webp)/,'_80x80.$1'):'';var imgH=img?'<img src="'+img+'" alt="">':'<div style="width:52px;height:52px;background:#f0f0f0;border-radius:6px;flex-shrink:0"></div>';var cleanTitle=i.title.replace(/toylvia/gi,'').replace(/\s*\|\s*/g,' ').replace(/\s{2,}/g,' ').trim();h+='<a class="sri" href="'+i.url+'" target="_blank" rel="noopener">'+imgH+'<div class="sri-info"><div class="sri-title">'+cleanTitle+'</div><div class="sri-price">'+price+'</div></div></a>';});r.innerHTML=h;}).catch(function(){r.innerHTML='<div class="sri-msg">Something went wrong.</div>';});}
+
+document.getElementById('nav-categories-link').addEventListener('click', function(e) {
+  var sec = document.getElementById('clg-hero');
+  if (sec) {
+    e.preventDefault();
+    var header = document.querySelector('.site-header');
+    var offset = header ? header.offsetHeight : 0;
+    var top = sec.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+  }
+});
+function toggleMobileMenu(){
+  const nav=document.getElementById('mobile-nav');
+  const overlay=document.getElementById('mobile-nav-overlay');
+  const btn=document.getElementById('hamburger-btn');
+  const isOpen=nav.classList.contains('active');
+  if(isOpen){closeMobileMenu();}else{
+    nav.classList.add('active');
+    overlay.classList.add('active');
+    nav.setAttribute('aria-hidden','false');
+    btn.setAttribute('aria-expanded','true');
+    document.body.style.overflow='hidden';
+  }
+}
+function closeMobileMenu(){
+  const nav=document.getElementById('mobile-nav');
+  const overlay=document.getElementById('mobile-nav-overlay');
+  const btn=document.getElementById('hamburger-btn');
+  nav.classList.remove('active');
+  overlay.classList.remove('active');
+  nav.setAttribute('aria-hidden','true');
+  btn.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+}
+</script>
+
+
+{% schema %}
+{
+  "name": "Header",
+    "settings": [
+        {
+              "type": "image_picker",
+                    "id": "logo",
+                          "label": "Logo image"
+                            }
+                              ]
+                              }
+                              {% endschema %}
